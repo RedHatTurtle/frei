@@ -75,10 +75,10 @@ module FREI
     var cntFluxTime3 : real = 0.0;
 
     // Stopwatch and variables for the components of the 3rd step of the continuous flux calculation
-    //var correctionWatch : stopwatch;
-    //var riemTime : real = 0.0;
-    //var jumpTime : real = 0.0;
-    //var corrTime : real = 0.0;
+    var correctionWatch : stopwatch;
+    var riemTime : real = 0.0;
+    var jumpTime : real = 0.0;
+    var corrTime : real = 0.0;
 
     // Start stopwatches
     programWatch.start();
@@ -498,7 +498,7 @@ module FREI
 
             // Step 3: Calculate interface correction
             cntFluxWatch.restart();
-            forall cellIdx in frMesh.cellList.domain
+            for cellIdx in frMesh.cellList.domain
             {
               // Get loop variables
               ref cellSPini : int = frMesh.cellSPidx[cellIdx, 1];
@@ -517,7 +517,7 @@ module FREI
                   var jump : [1..frMesh.nVars] real;
 
                   // Operation 1: Calculate Riemann flux at the FP
-                  //correctionWatch.restart();
+                  correctionWatch.restart();
                   select Input.eqSet
                   {
                     when EQ_CONVECTION do
@@ -529,10 +529,10 @@ module FREI
                     when EQ_EULER do
                       jump = roe(frMesh.solFP[meshFP, 1, ..], frMesh.solFP[meshFP, 2, ..], frMesh.nrmFP[meshFP, ..]);
                   }
-                  //riemTime += correctionWatch.elapsed();
+                  riemTime += correctionWatch.elapsed();
 
                   // Operation 2: Calculate jump at a FP and convert it to the physical domain
-                  //correctionWatch.restart();
+                  correctionWatch.restart();
                   {
                     // Calculate the flux jump = -1*(local_flux) + numerical_flux
                     jump -= frMesh.flxFP[meshFP, faceSide, ..];
@@ -559,10 +559,10 @@ module FREI
                       }
                     }
                   }
-                  //jumpTime += correctionWatch.elapsed();
+                  jumpTime += correctionWatch.elapsed();
 
                   // Operation 3: Apply the correction to the residue matrix
-                  //correctionWatch.restart();
+                  correctionWatch.restart();
                   {
                     // For 1D each face has 1 FP therefore the FP and the Face have the same index Relative to it's
                     // position in the cell
@@ -578,7 +578,7 @@ module FREI
                     frMesh.resSP[.., cellSPini.. #cellSPcnt] += outer(jump[..]                          ,
                         flux_correction[(cellTopo, frMesh.solOrder+1)]!.correction[cellFP, 1..cellSPcnt]);
                   }
-                  //corrTime += correctionWatch.elapsed();
+                  corrTime += correctionWatch.elapsed();
                 }
               }
             }
@@ -800,9 +800,9 @@ module FREI
     writef("      - Step 1: %11.2dr ms - %4.1dr%% of Cnt Flux\n",   cntFluxTime1*1000,  cntFluxTime1/cntFluxTime  *100);
     writef("      - Step 2: %11.2dr ms - %4.1dr%% of Cnt Flux\n",   cntFluxTime2*1000,  cntFluxTime2/cntFluxTime  *100);
     writef("      - Step 3: %11.2dr ms - %4.1dr%% of Cnt Flux\n",   cntFluxTime3*1000,  cntFluxTime3/cntFluxTime  *100);
-  //writef("        - Op 1: %11.2dr ms - %4.1dr%% of St3 Flux\n",       riemTime*1000,      riemTime/cntFluxTime3 *100);
-  //writef("        - Op 2: %11.2dr ms - %4.1dr%% of St3 Flux\n",       jumpTime*1000,      jumpTime/cntFluxTime3 *100);
-  //writef("        - Op 3: %11.2dr ms - %4.1dr%% of St3 Flux\n",       corrTime*1000,      corrTime/cntFluxTime3 *100);
+    writef("        - Op 1: %11.2dr ms - %4.1dr%% of St3 Flux\n",       riemTime*1000,      riemTime/cntFluxTime3 *100);
+    writef("        - Op 2: %11.2dr ms - %4.1dr%% of St3 Flux\n",       jumpTime*1000,      jumpTime/cntFluxTime3 *100);
+    writef("        - Op 3: %11.2dr ms - %4.1dr%% of St3 Flux\n",       corrTime*1000,      corrTime/cntFluxTime3 *100);
     writef("  - Time-Step : %11.2dr ms - %4.1dr%% of Iteration\n",  timeStepTime*1000,  timeStepTime/solveTime    *100);
     writef("  - Stabilize : %11.2dr ms - %4.1dr%% of Iteration\n", stabilizeTime*1000, stabilizeTime/solveTime    *100);
     writef("  - Iter IO   : %11.2dr ms - %4.1dr%% of Iteration\n",    ioIterTime*1000,    ioIterTime/solveTime    *100);
@@ -812,7 +812,7 @@ module FREI
 
     var  dscFluxSumTime : real = dscFluxTime1 + dscFluxTime2 + dscFluxTime3 + dscFluxTime4;
     var  cntFluxSumTime : real = cntFluxTime1 + cntFluxTime2 + cntFluxTime3 ;
-  //var cntStep3SumTime : real = riemTime + jumpTime + corrTime;
+    var cntStep3SumTime : real = riemTime + jumpTime + corrTime;
     var  residueSumTime : real = srcTermTime + dscFluxTime + cntFluxTime;
     var     iterSumTime : real = residueTime + stabilizeTime + timeStepTime + ioIterTime;
     var  programSumTime : real = initTime + solveTime + outputTime;
@@ -821,7 +821,7 @@ module FREI
     writef("Split verifications:\n");
     writef("  Dsc Flux  Sum: %11.2dr ms - %4.1dr%% of Dsc Flux\n",   dscFluxSumTime*1000,  dscFluxSumTime/dscFluxTime *100);
     writef("  Cnt Flux  Sum: %11.2dr ms - %4.1dr%% of Cnt Flux\n",   cntFluxSumTime*1000,  cntFluxSumTime/cntFluxTime *100);
-  //writef("  Cnt Step3 Sum: %11.2dr ms - %4.1dr%% of Cnt Step3\n", cntStep3SumTime*1000, cntStep3SumTime/cntFluxTime3*100);
+    writef("  Cnt Step3 Sum: %11.2dr ms - %4.1dr%% of Cnt Step3\n", cntStep3SumTime*1000, cntStep3SumTime/cntFluxTime3*100);
     writef("  Residue   Sum: %11.2dr ms - %4.1dr%% of Residue\n",    residueSumTime*1000,  residueSumTime/residueTime *100);
     writef("  Iter      Sum: %11.2dr ms - %4.1dr%% of Solve\n",         iterSumTime*1000,     iterSumTime/solveTime   *100);
     writef("  Program   Sum: %11.2dr ms - %4.1dr%% of Program\n",    programSumTime*1000,  programSumTime/programTime *100);
