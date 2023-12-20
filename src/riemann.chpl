@@ -53,7 +53,6 @@ module Riemann
 
   proc roe_1d(const ref consL : [1..3] real, const ref consR : [1..3] real, const ref nrm : [1..1] real) : [1..3] real
   {
-    use LinearAlgebra;
     import Input.fGamma;
     import Flux.pressure_cv;
     import Flux.euler_flux_cv;
@@ -62,7 +61,7 @@ module Riemann
     var idxMom  : range = consL.domain.dim(0).expand(-1); // Intermediary elements are the velocities
     var idxEner : int   = consL.domain.dim(0).high;       // Last element is energy
 
-    var uniNrm : [nrm.domain] real = nrm/norm(nrm, normType.norm2);
+    var uniNrm : [nrm.domain] real = nrm/sqrt(vec_vec_mult(nrm, nrm));
 
     //Primitive and other variables.
     //  Left state
@@ -126,8 +125,8 @@ module Riemann
     R[3,3] = enth + a*velNrm;
 
     // Compute the let and right fluxes
-    var fluxL : [consL.domain] real = dot(uniNrm, euler_flux_cv(consL, fGamma));
-    var fluxR : [consR.domain] real = dot(uniNrm, euler_flux_cv(consR, fGamma));
+    var fluxL : [consL.domain] real = vec_mat_mult(uniNrm, euler_flux_cv(consL, fGamma));
+    var fluxR : [consR.domain] real = vec_mat_mult(uniNrm, euler_flux_cv(consR, fGamma));
 
     // Calculate the dissipation term
     var diss : [consL.domain] real = ws[1]*dV[1]*R[.., 1] + ws[2]*dV[2]*R[.., 2] + ws[3]*dV[3]*R[.., 3];
@@ -140,7 +139,6 @@ module Riemann
 
   proc roe_2d(const ref consL : [1..4] real, const ref consR : [1..4] real, const ref nrm : [1..2] real) : [1..4] real
   {
-    use LinearAlgebra;
     import Input.fGamma;
     import Flux.pressure_cv;
     import Flux.euler_flux_cv;
@@ -149,36 +147,38 @@ module Riemann
     var idxMom  : range = consL.domain.dim(0).expand(-1); // Intermediary elements are the velocities
     var idxEner : int   = consL.domain.dim(0).high;       // Last element is energy
 
-    var uniNrm : [nrm.domain] real = nrm/norm(nrm, normType.norm2);
+    var uniNrm : [nrm.domain] real = nrm/sqrt(vec_vec_mult(nrm, nrm));
 
-    //Primitive and other variables.
-    //  Left state
+    // Primitive and other variables.
+    //   Left state
     ref densL   : real = consL[idxDens];
-    ref enerL   : real = consL[idxEner];
     var velL    : [idxMom-1] real = consL[idxMom]/densL;
-    var velNrmL : real = dot[velL, uniNrm];
+    ref enerL   : real = consL[idxEner];
+
+    var velNrmL : real = vec_vec_mult(velL, uniNrm);
     var presL   : real = pressure_cv(consL, fGamma);
     var aL      : real = sqrt(fGamma*presL/densL);
-    var enthL   : real = ( enerL + presL ) / densL;
+    var enthL   : real = ( enerL + presL ) / densL; // Mass specific Stagnation/Total Enthalpy
 
-    //  Right state
+    //   Right state
     ref densR   : real = consR[idxDens];
-    ref enerR   : real = consR[idxEner];
     var velR    : [idxMom-1] real = consR[idxMom]/densR;
-    var velNrmR : real = dot[velR, uniNrm];
+    ref enerR   : real = consR[idxEner];
+
+    var velNrmR : real = vec_vec_mult(velR, uniNrm);
     var presR   : real = pressure_cv(consR, fGamma);
     var aR      : real = sqrt(fGamma*presR/densR);
-    var enthR   : real = ( enerR + presR ) / densR;
+    var enthR   : real = ( enerR + presR ) / densR; // Mass specific Stagnation/Total Enthalpy
 
     // Compute the Roe Averages
     var RT     : real = sqrt( densR/densL );
     var dens   : real = RT*densL;
     var vel    : [idxMom-1] real = (velL + RT*velR)/(1.0 + RT);
-    var velNrm : real = dot(vel, uniNrm);
+    var velNrm : real = vec_vec_mult(vel, uniNrm);
     var enth   : real = (enthL + RT*enthR)/(1.0 + RT);
-    var a      : real = sqrt( (fGamma-1.0)*(enth-0.5*dot(vel, vel)) );
+    var a      : real = sqrt( (fGamma-1.0)*(enth-0.5*vec_vec_mult(vel, vel)) );
 
-    //Differences in primitive variables
+    // Differences in primitive variables
     var dDens   = densR   - densL;
     var dVelNrm = velNrmR - velNrmL;
     var dPres   = presR   - presL;
@@ -215,7 +215,7 @@ module Riemann
     // Entropy wave
     R[idxDens, 2] = 1.0;
     R[idxMom , 2] = vel;
-    R[idxEner, 2] = dot(vel, vel)/2.0;
+    R[idxEner, 2] = vec_vec_mult(vel, vel)/2.0;
 
     // Positive acoustic wave
     R[idxDens, 3] = 1.0;
@@ -225,11 +225,11 @@ module Riemann
     // Shear wave
     R[idxDens, 4] = 0.0;
     R[idxMom , 4] = dVel - dVelNrm*uniNrm;
-    R[idxEner, 4] = dot(vel, dVel) - velNrm*dVelNrm;
+    R[idxEner, 4] = vec_vec_mult(vel, dVel) - velNrm*dVelNrm;
 
     // Compute the let and right fluxes
-    var fluxL : [consL.domain] real = dot(uniNrm, euler_flux_cv(consL, fGamma));
-    var fluxR : [consR.domain] real = dot(uniNrm, euler_flux_cv(consR, fGamma));
+    var fluxL : [consL.domain] real = vec_mat_mult(uniNrm, euler_flux_cv(consL, fGamma));
+    var fluxR : [consR.domain] real = vec_mat_mult(uniNrm, euler_flux_cv(consR, fGamma));
 
     // Calculate the dissipation term
     var diss : [consL.domain] real = ws[1]*dV[1]*R[.., 1] + ws[2]*dV[2]*R[.., 2]
@@ -243,7 +243,6 @@ module Riemann
 
   proc roe_3d(const ref consL : [1..5] real, const ref consR : [1..5] real, const ref nrm : [1..3] real) : [1..5] real
   {
-    use LinearAlgebra;
     import Input.fGamma;
     import Flux.pressure_cv;
     import Flux.euler_flux_cv;
@@ -252,14 +251,14 @@ module Riemann
     var idxMom  : range = consL.domain.dim(0).expand(-1); // Intermediary elements are the velocities
     var idxEner : int   = consL.domain.dim(0).high;       // Last element is energy
 
-    var uniNrm : [nrm.domain] real = nrm/norm(nrm, normType.norm2);
+    var uniNrm : [nrm.domain] real = nrm/sqrt(vec_vec_mult(nrm, nrm));
 
     //Primitive and other variables.
     //  Left state
     ref densL   : real = consL[idxDens];
     ref enerL   : real = consL[idxEner];
     var velL    : [idxMom-1] real = consL[idxMom]/densL;
-    var velNrmL : real = dot[velL, uniNrm];
+    var velNrmL : real = vec_vec_mult(velL, uniNrm);
     var presL   : real = pressure_cv(consL, fGamma);
     var aL      : real = sqrt(fGamma*presL/densL);
     var enthL   : real = ( enerL + presL ) / densL;
@@ -268,7 +267,7 @@ module Riemann
     ref densR   : real = consR[idxDens];
     ref enerR   : real = consR[idxEner];
     var velR    : [idxMom-1] real = consR[idxMom]/densR;
-    var velNrmR : real = dot[velR, uniNrm];
+    var velNrmR : real = vec_vec_mult(velR, uniNrm);
     var presR   : real = pressure_cv(consR, fGamma);
     var aR      : real = sqrt(fGamma*presR/densR);
     var enthR   : real = ( enerR + presR ) / densR;
@@ -277,9 +276,9 @@ module Riemann
     var RT     : real = sqrt( densR/densL );
     var dens   : real = RT*densL;
     var vel    : [idxMom-1] real = (velL + RT*velR)/(1.0 + RT);
-    var velNrm : real = dot(vel, uniNrm);
+    var velNrm : real = vec_vec_mult(vel, uniNrm);
     var enth   : real = (enthL + RT*enthR)/(1.0 + RT);
-    var a      : real = sqrt( (fGamma-1.0)*(enth-0.5*dot(vel, vel)) );
+    var a      : real = sqrt( (fGamma-1.0)*(enth-0.5*vec_vec_mult(vel, vel)) );
 
     //Differences in primitive variables
     var dDens   = densR   - densL;
@@ -317,7 +316,7 @@ module Riemann
     // Entropy wave
     R[idxDens, 2] = 1.0;
     R[idxMom , 2] = vel;
-    R[idxEner, 2] = dot(vel, vel)/2.0;
+    R[idxEner, 2] = vec_vec_mult(vel, vel)/2.0;
 
     // Positive acoustic wave
     R[idxDens, 3] = 1.0;
@@ -327,11 +326,11 @@ module Riemann
     // Combined shear waves
     R[idxDens, 4] = 0.0;
     R[idxMom , 4] = dVel - dVelNrm*uniNrm;
-    R[idxEner, 4] = dot(vel, dVel) - velNrm*dVelNrm;
+    R[idxEner, 4] = vec_vec_mult(vel, dVel) - velNrm*dVelNrm;
 
     // Compute the let and right fluxes
-    var fluxL : [consL.domain] real = dot(uniNrm, euler_flux_cv(consL, fGamma));
-    var fluxR : [consR.domain] real = dot(uniNrm, euler_flux_cv(consR, fGamma));
+    var fluxL : [consL.domain] real = vec_mat_mult(uniNrm, euler_flux_cv(consL, fGamma));
+    var fluxR : [consR.domain] real = vec_mat_mult(uniNrm, euler_flux_cv(consR, fGamma));
 
     // Calculate the dissipation term
     var diss : [consL.domain] real = ws[1]*dV[1]*R[.., 1] + ws[2]*dV[2]*R[.., 2]
@@ -345,7 +344,6 @@ module Riemann
 
   proc rotated_rhll_2d(const ref consL : [1..4] real, const ref consR : [1..4] real, const ref nrm : [1..2] real) : [1..4] real
   {
-    use LinearAlgebra;
     import Input.fGamma;
     import Flux.pressure_cv;
     import Flux.euler_flux_cv;
@@ -354,14 +352,14 @@ module Riemann
     var idxMom  : range = consL.domain.dim(0).expand(-1); // Intermediary elements are the velocities
     var idxEner : int   = consL.domain.dim(0).high;       // Last element is energy
 
-    var uniNrm : [nrm.domain] real = nrm/norm(nrm, normType.norm2);
+    var uniNrm : [nrm.domain] real = nrm/sqrt(vec_vec_mult(nrm, nrm));
 
     //Primitive and other variables.
     //  Left state
     ref densL   : real = consL[idxDens];
     ref enerL   : real = consL[idxEner];
     var velVL   : [idxMom-1] real = consL[idxMom]/densL;
-    var velNrmL : real = dot[velVL, uniNrm];
+    var velNrmL : real = vec_vec_mult(velVL, uniNrm);
     var presL   : real = pressure_cv(consL, fGamma);
     var aL      : real = sqrt(fGamma*presL/densL);
     var enthL   : real = ( enerL + presL ) / densL;
@@ -370,7 +368,7 @@ module Riemann
     ref densR   : real = consR[idxDens];
     ref enerR   : real = consR[idxEner];
     var velVR   : [idxMom-1] real = consR[idxMom]/densR;
-    var velNrmR : real = dot[velVR, uniNrm];
+    var velNrmR : real = vec_vec_mult(velVR, uniNrm);
     var presR   : real = pressure_cv(consR, fGamma);
     var aR      : real = sqrt(fGamma*presR/densR);
     var enthR   : real = ( enerR + presR ) / densR;
@@ -380,7 +378,7 @@ module Riemann
     var dens   : real = RT*densL;
     var velV   : [idxMom-1] real = (velVL + RT*velVR)/(1.0 + RT);
     var enth   : real = (enthL + RT*enthR)/(1.0 + RT);
-    var a      : real = sqrt( (fGamma-1.0)*(enth-0.5*dot(velV, velV)) );
+    var a      : real = sqrt( (fGamma-1.0)*(enth-0.5*vec_vec_mult(velV, velV)) );
 
     //--------------------------------------------------------------------------------
     // Define nrmA and nrmB, and compute alpha1 and alpha2: (4.2) in the original paper.
@@ -391,7 +389,7 @@ module Riemann
 
     // Calculate the magnitude of the velocity difference vector
     var dVelV    = velVR-velVL;
-    var absDVelV = norm(dVelV, normType.norm2);
+    var absDVelV = sqrt(vec_vec_mult(dVelV, dVelV));
 
     // If it's large enough it can be used as the first normal
     var uniNrmA : [nrm.domain] real;
@@ -405,7 +403,7 @@ module Riemann
     }
 
     // Calculate the angle between the face normal and nrmA
-    var alphaA = dot(uniNrm, uniNrmA);
+    var alphaA = vec_vec_mult(uniNrm, uniNrmA);
 
     // Make alphaA always positive.
     if sgn(alphaA) < 0 {
@@ -419,9 +417,9 @@ module Riemann
     //
     // Note: HLL is actually applied to n1, but this is all we need to incorporate HLL. See JCP2008 paper.
 
-    var velNrmA  = dot(velV, uniNrmA);
-    var SRp = max( 0.0, velNrmA + a, dot(velVR, uniNrmA) + aR ); // Maximum wave speed estimate
-    var SLm = min( 0.0, velNrmA - a, dot(velVL, uniNrmA) - aL ); // Minimum wave speed estimate
+    var velNrmA  = vec_vec_mult(velV, uniNrmA);
+    var SRp = max( 0.0, velNrmA + a, vec_vec_mult(velVR, uniNrmA) + aR ); // Maximum wave speed estimate
+    var SLm = min( 0.0, velNrmA - a, vec_vec_mult(velVL, uniNrmA) - aL ); // Minimum wave speed estimate
 
     // This is the only place where uniNrmA=(nx1,ny1,nz1), except from calculating uniNrmB right bellow.
     //----------------------------------------------------
@@ -435,10 +433,10 @@ module Riemann
     var uniNrmB : [nrm.domain] real;
     uniNrmB[1] = -uniNrmA[2];
     uniNrmB[2] =  uniNrmA[1];
-    uniNrmB = uniNrmB/norm(uniNrmB, normType.norm2);
+    uniNrmB = uniNrmB/sqrt(vec_vec_mult(uniNrmB, uniNrmB));
 
     // Calculate the angle between the face normal and nrmB
-    var alphaB = dot(uniNrm, uniNrmB);
+    var alphaB = vec_vec_mult(uniNrm, uniNrmB);
 
     // Make alphaB always positive.
     if sgn(alphaB) < 0 {
@@ -451,9 +449,9 @@ module Riemann
     //       Equation (3.6.31).
 
     // Recalculate normal velocities using uniNrmB
-    var velNrmBL = dot(velVL, uniNrmB);
-    var velNrmBR = dot(velVR, uniNrmB);
-    var velNrmB  = dot(velV , uniNrmB);
+    var velNrmBL = vec_vec_mult(velVL, uniNrmB);
+    var velNrmBR = vec_vec_mult(velVR, uniNrmB);
+    var velNrmB  = vec_vec_mult(velV , uniNrmB);
 
     // Differences in primitive variables
     var dDens    = densR    - densL;
@@ -495,7 +493,7 @@ module Riemann
     // Entropy wave
     R[idxDens, 2] = 1.0;
     R[idxMom , 2] = velV;
-    R[idxEner, 2] = dot(velV, velV)/2.0;
+    R[idxEner, 2] = vec_vec_mult(velV, velV)/2.0;
 
     // Positive acoustic wave
     R[idxDens, 3] = 1.0;
@@ -505,11 +503,11 @@ module Riemann
     // Combined shear waves
     R[idxDens, 4] = 0.0;
     R[idxMom , 4] = dVelV - dVelNrmB*uniNrmB;
-    R[idxEner, 4] = dot(velV, dVelV) - velNrmB*dVelNrmB;
+    R[idxEner, 4] = vec_vec_mult(velV, dVelV) - velNrmB*dVelNrmB;
 
     // Compute the let and right fluxes
-    var fluxL : [consL.domain] real = dot(uniNrm, euler_flux_cv(consL, fGamma));
-    var fluxR : [consR.domain] real = dot(uniNrm, euler_flux_cv(consR, fGamma));
+    var fluxL : [consL.domain] real = vec_mat_mult(uniNrm, euler_flux_cv(consL, fGamma));
+    var fluxR : [consR.domain] real = vec_mat_mult(uniNrm, euler_flux_cv(consR, fGamma));
 
     // Calculate the dissipation term
     var roeDiss : [consL.domain] real = ws[1]*dV[1]*R[.., 1] + ws[2]*dV[2]*R[.., 2]
@@ -523,7 +521,6 @@ module Riemann
 
   proc rotated_rhll_3d(const ref consL : [1..5] real, const ref consR : [1..5] real, const ref nrm : [1..3] real) : [1..5] real
   {
-    use LinearAlgebra;
     import Input.fGamma;
     import Flux.pressure_cv;
     import Flux.euler_flux_cv;
@@ -532,14 +529,14 @@ module Riemann
     var idxMom  : range = consL.domain.dim(0).expand(-1); // Intermediary elements are the velocities
     var idxEner : int   = consL.domain.dim(0).high;       // Last element is energy
 
-    var uniNrm : [1..3] real = nrm/norm(nrm, normType.norm2);
+    var uniNrm : [nrm.domain] real = nrm/sqrt(vec_vec_mult(nrm, nrm));
 
     //Primitive and other variables.
     //  Left state
     ref densL   : real = consL[idxDens];
     ref enerL   : real = consL[idxEner];
     var velVL   : [idxMom-1] real = consL[idxMom]/densL;
-    var velNrmL : real = dot[velVL, uniNrm];
+    var velNrmL : real = vec_vec_mult(velVL, uniNrm);
     var presL   : real = pressure_cv(consL, fGamma);
     var aL      : real = sqrt(fGamma*presL/densL);
     var enthL   : real = ( enerL + presL ) / densL;
@@ -548,7 +545,7 @@ module Riemann
     ref densR   : real = consR[idxDens];
     ref enerR   : real = consR[idxEner];
     var velVR   : [idxMom-1] real = consR[idxMom]/densR;
-    var velNrmR : real = dot[velVR, uniNrm];
+    var velNrmR : real = vec_vec_mult(velVR, uniNrm);
     var presR   : real = pressure_cv(consR, fGamma);
     var aR      : real = sqrt(fGamma*presR/densR);
     var enthR   : real = ( enerR + presR ) / densR;
@@ -558,7 +555,7 @@ module Riemann
     var dens   : real = RT*densL;
     var velV   : [idxMom-1] real = (velVL + RT*velVR)/(1.0 + RT);
     var enth   : real = (enthL + RT*enthR)/(1.0 + RT);
-    var a      : real = sqrt( (fGamma-1.0)*(enth-0.5*dot(velV, velV)) );
+    var a      : real = sqrt( (fGamma-1.0)*(enth-0.5*vec_vec_mult(velV, velV)) );
 
     //--------------------------------------------------------------------------------
     // Define nrmA and nrmB, and compute alpha1 and alpha2: (4.2) in the original paper.
@@ -569,7 +566,7 @@ module Riemann
 
     // Calculate the magnitude of the velocity difference vector
     var dVelV    = velVR-velVL;
-    var absDVelV = norm(dVelV, normType.norm2);
+    var absDVelV = sqrt(vec_vec_mult(dVelV, dVelV));
 
     // If it's large enough it can be used as the first normal
     var uniNrmA : [1..3] real;
@@ -602,7 +599,7 @@ module Riemann
     }
 
     // Calculate the angle between the face normal and nrmA
-    var alphaA = dot(uniNrm, uniNrmA);
+    var alphaA = vec_vec_mult(uniNrm, uniNrmA);
 
     // Make alphaA always positive.
     if sgn(alphaA) < 0 {
@@ -616,9 +613,9 @@ module Riemann
     //
     // Note: HLL is actually applied to n1, but this is all we need to incorporate HLL. See JCP2008 paper.
 
-    var velNrmA  = dot(velV, uniNrmA);
-    var SLm = min( 0.0, velNrmA - a, dot(velVL, uniNrmA) - aL ); // Minimum wave speed estimate
-    var SRp = max( 0.0, velNrmA + a, dot(velVR, uniNrmA) + aR ); // Maximum wave speed estimate
+    var velNrmA  = vec_vec_mult(velV, uniNrmA);
+    var SLm = min( 0.0, velNrmA - a, vec_vec_mult(velVL, uniNrmA) - aL ); // Minimum wave speed estimate
+    var SRp = max( 0.0, velNrmA + a, vec_vec_mult(velVR, uniNrmA) + aR ); // Maximum wave speed estimate
 
     // This is the only place where uniNrmA=(nx1,ny1,nz1), except from calculating uniNrmB right bellow.
     //----------------------------------------------------
@@ -630,10 +627,10 @@ module Riemann
 
     //var uniNrmB : [nrm.domain] real = cross(uniNrmA, uniNrm);
     var uniNrmB : [nrm.domain] real = cross(cross(uniNrmA, uniNrm), uniNrmA); // Author's implementation/suggestion
-    uniNrmB = uniNrmB/norm(uniNrmB, normType.norm2);
+    uniNrmB = uniNrmB/sqrt(vec_vec_mult(uniNrmB, uniNrmB));
 
     // Calculate the angle between the face normal and nrmB
-    var alphaB = dot(uniNrm, uniNrmB);
+    var alphaB = vec_vec_mult(uniNrm, uniNrmB);
 
     // Make alphaB always positive.
     if sgn(alphaB) < 0 {
@@ -646,9 +643,9 @@ module Riemann
     //       Equation (3.6.31).
 
     // Recalculate normal velocities using uniNrmB
-    var velNrmBL = dot(velVL, uniNrmB);
-    var velNrmBR = dot(velVR, uniNrmB);
-    var velNrmB  = dot(velV , uniNrmB);
+    var velNrmBL = vec_vec_mult(velVL, uniNrmB);
+    var velNrmBR = vec_vec_mult(velVR, uniNrmB);
+    var velNrmB  = vec_vec_mult(velV , uniNrmB);
 
     // Differences in primitive variables
     var dDens    = densR    - densL;
@@ -690,7 +687,7 @@ module Riemann
     // Entropy wave
     R[idxDens, 2] = 1.0;
     R[idxMom , 2] = velV;
-    R[idxEner, 2] = dot(velV, velV)/2.0;
+    R[idxEner, 2] = vec_vec_mult(velV, velV)/2.0;
 
     // Positive acoustic wave
     R[idxDens, 3] = 1.0;
@@ -700,11 +697,11 @@ module Riemann
     // Combined shear waves
     R[idxDens, 4] = 0.0;
     R[idxMom , 4] = dVelV - dVelNrmB*uniNrmB;
-    R[idxEner, 4] = dot(velV, dVelV) - velNrmB*dVelNrmB;
+    R[idxEner, 4] = vec_vec_mult(velV, dVelV) - velNrmB*dVelNrmB;
 
     // Compute the let and right fluxes
-    var fluxL : [consL.domain] real = dot(uniNrm, euler_flux_cv(consL, fGamma));
-    var fluxR : [consR.domain] real = dot(uniNrm, euler_flux_cv(consR, fGamma));
+    var fluxL : [consL.domain] real = vec_mat_mult(uniNrm, euler_flux_cv(consL, fGamma));
+    var fluxR : [consR.domain] real = vec_mat_mult(uniNrm, euler_flux_cv(consR, fGamma));
 
     // Calculate the dissipation term
     var roeDiss : [consL.domain] real = ws[1]*dV[1]*R[.., 1] + ws[2]*dV[2]*R[.., 2]
@@ -723,7 +720,6 @@ module Riemann
 
   proc roe(const ref consL : [] real, const ref consR : [] real, const ref nrm : [] real) : [] real
   {
-    use LinearAlgebra;
     import Input.fGamma;
     import Flux.pressure_cv;
     import Flux.euler_flux_cv;
@@ -732,7 +728,7 @@ module Riemann
     var idxMom  : range = consL.domain.dim(0).expand(-1); // Intermediary elements are the velocities
     var idxEner : int   = consL.domain.dim(0).high;       // Last element is energy
 
-    var uniNrm : [nrm.domain] real = nrm/norm(nrm, normType.norm2);
+    var uniNrm : [nrm.domain] real = nrm/sqrt(vec_vec_mult(nrm, nrm));
 
     // Primitive and other variables.
     //   Left state
@@ -740,7 +736,7 @@ module Riemann
     var velL    : [idxMom-1] real = consL[idxMom]/densL;
     ref enerL   : real = consL[idxEner];
 
-    var velNrmL : real = dot[velL, uniNrm];
+    var velNrmL : real = vec_vec_mult(velL, uniNrm);
     var presL   : real = pressure_cv(consL, fGamma);
     var aL      : real = sqrt(fGamma*presL/densL);
     var enthL   : real = ( enerL + presL ) / densL; // Mass specific Stagnation/Total Enthalpy
@@ -750,7 +746,7 @@ module Riemann
     var velR    : [idxMom-1] real = consR[idxMom]/densR;
     ref enerR   : real = consR[idxEner];
 
-    var velNrmR : real = dot[velR, uniNrm];
+    var velNrmR : real = vec_vec_mult(velR, uniNrm);
     var presR   : real = pressure_cv(consR, fGamma);
     var aR      : real = sqrt(fGamma*presR/densR);
     var enthR   : real = ( enerR + presR ) / densR; // Mass specific Stagnation/Total Enthalpy
@@ -759,9 +755,9 @@ module Riemann
     var RT     : real = sqrt( densR/densL );
     var dens   : real = RT*densL;
     var vel    : [idxMom-1] real = (velL + RT*velR)/(1.0 + RT);
-    var velNrm : real = dot(vel, uniNrm);
+    var velNrm : real = vec_vec_mult(vel, uniNrm);
     var enth   : real = (enthL + RT*enthR)/(1.0 + RT);
-    var a      : real = sqrt( (fGamma-1.0)*(enth-0.5*dot(vel, vel)) );
+    var a      : real = sqrt( (fGamma-1.0)*(enth-0.5*vec_vec_mult(vel, vel)) );
 
     // Differences in primitive variables
     var dDens   = densR   - densL;
@@ -799,7 +795,7 @@ module Riemann
     // Entropy wave
     R[idxDens, 2] = 1.0;
     R[idxMom , 2] = vel;
-    R[idxEner, 2] = dot(vel, vel)/2.0;
+    R[idxEner, 2] = vec_vec_mult(vel, vel)/2.0;
 
     // Positive acoustic wave
     R[idxDens, 3] = 1.0;
@@ -809,11 +805,11 @@ module Riemann
     // Combined shear waves
     R[idxDens, 4] = 0.0;
     R[idxMom , 4] = dVel - dVelNrm*uniNrm;
-    R[idxEner, 4] = dot(vel, dVel) - velNrm*dVelNrm;
+    R[idxEner, 4] = vec_vec_mult(vel, dVel) - velNrm*dVelNrm;
 
     // Compute the let and right fluxes
-    var fluxL : [consL.domain] real = dot(uniNrm, euler_flux_cv(consL, fGamma));
-    var fluxR : [consR.domain] real = dot(uniNrm, euler_flux_cv(consR, fGamma));
+    var fluxL : [consL.domain] real = vec_mat_mult(uniNrm, euler_flux_cv(consL, fGamma));
+    var fluxR : [consR.domain] real = vec_mat_mult(uniNrm, euler_flux_cv(consR, fGamma));
 
     // Calculate the dissipation term
     var diss : [consL.domain] real = ws[1]*dV[1]*R[.., 1] + ws[2]*dV[2]*R[.., 2] + ws[3]*dV[3]*R[.., 3];
@@ -861,6 +857,50 @@ module Riemann
   {
   }
 
+  proc vec_vec_mult(vecA : [?dA] real, vecB : [?dB] real) : real
+  {
+    var res : real;
+
+    for k in dA do
+      res += vecA[k] * vecB[k];
+
+    return res;
+  }
+
+  proc vec_mat_mult(vecA : [?vecA_d] real, matB : [?matB_d] real) : [] real
+  {
+    var res : [matB_d.dim(1)] real = 0.0;
+
+    for i in vecA_d.dim(0) do
+      for j in matB_d.dim(1) do
+        res[j] += vecA[i] * matB[i,j];
+
+    return res;
+  }
+
+  proc mat_vec_mult(matA : [?matA_d] real, vecB : [?vecB_d] real) : [] real
+  {
+    var res : [matA_d.dim(0)] real = 0.0;
+
+    for i in matA_d.dim(0) do
+      for j in vecB_d.dim(1) do
+        res[i] += matA[i,j] * vecB[j];
+
+    return res;
+  }
+
+  proc mat_mat_mult(matA : [?matA_d] real, matB : [?matB_d] real) : [] real
+  {
+    var res : [matA_d.dim(0), matB_d.dim(1)] real = 0.0;
+
+    for i in matA_d.dim(0) do
+      for j in matB_d.dim(1) do
+        for k in matA_d.dim(1) do
+          res[i,j] += matA[i,k] * matB[k,j];
+
+    return res;
+  }
+
   proc main()
   {
     use LinearAlgebra;
@@ -884,7 +924,7 @@ module Riemann
       var uniNrm2 : [1..1] real = nrm2[1..1]/norm(nrm2[1..1]);
 
       writef("\n");
-      writef("  Normal 1:\n");
+      writef("  Test 1:\n");
       writef("    Face normal unit vectors:\n");
       writef("      Normal 1 %t: %+.8ht\n",    nrm1[1..1].domain,    nrm1[1..1]);
       writef("      UniNrm 1 %t: %+.8ht\n", uniNrm1[1..1].domain, uniNrm1[1..1]);
@@ -903,7 +943,7 @@ module Riemann
                                                   roe(   consR1, consL1, nrm1[1..1])       );
 
       writef("\n");
-      writef("  Normal 2:\n");
+      writef("  Test 2:\n");
       writef("    Face normal unit vectors:\n");
       writef("      Normal 2 %t: %+.8ht\n",    nrm2[1..1].domain,    nrm2[1..1]);
       writef("      UniNrm 2 %t: %+.8ht\n", uniNrm2[1..1].domain, uniNrm2[1..1]);
@@ -939,7 +979,7 @@ module Riemann
       var uniNrm3 : [1..2] real = nrm3[1..2]/norm(nrm3[1..2]);
 
       writef("\n");
-      writef("  Normal 1:\n");
+      writef("  Test 1:\n");
       writef("    Face normal unit vectors:\n");
       writef("      Normal 1 %t: %+.8ht\n",    nrm1[1..2].domain,    nrm1[1..2]);
       writef("      UniNrm 1 %t: %+.8ht\n", uniNrm1[1..2].domain, uniNrm1[1..2]);
@@ -960,7 +1000,7 @@ module Riemann
                                                   rotated_rhll_2d(consL1, consR1, nrm1[1..2])       );
 
       writef("\n");
-      writef("  Normal 2:\n");
+      writef("  Test 2:\n");
       writef("    Face normal unit vectors:\n");
       writef("      Normal 2 %t: %+.8ht\n",    nrm2[1..2].domain,    nrm2[1..2]);
       writef("      UniNrm 2 %t: %+.8ht\n", uniNrm2[1..2].domain, uniNrm2[1..2]);
@@ -1063,8 +1103,8 @@ module Riemann
       writef("\n");
       writef("  Test 3:\n");
       writef("    Face normal unit vectors:\n");
-      writef("      Normal 3 %t: %+.8ht\n",    nrm2[1..3].domain,    nrm3[1..3]);
-      writef("      UniNrm 3 %t: %+.8ht\n", uniNrm2[1..3].domain, uniNrm3[1..3]);
+      writef("      Normal 3 %t: %+.8ht\n",    nrm3[1..3].domain,    nrm3[1..3]);
+      writef("      UniNrm 3 %t: %+.8ht\n", uniNrm3[1..3].domain, uniNrm3[1..3]);
       writef("\n");
       writef("    Conserved variables:\n");
       writef("      Left  3 %t: %+.8ht\n", consL3.domain, consL1);
