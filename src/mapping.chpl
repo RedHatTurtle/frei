@@ -717,7 +717,7 @@ module Mapping
 
         writeln();
         writeln("SP Coordinates:");
-        writef("%.4t\n", xyzSP);
+        writef("%?\n", xyzSP);
 
         /////////////////////////////////////
         ///   Calculate mapping metrics   ///
@@ -730,7 +730,7 @@ module Mapping
         writeln("SP Metric Terms:");
         for xyzDim in 1..2 do
           for rstDim in 1..2 do
-            writef("%.4t\n", metSP[rstDim, xyzDim, ..]);
+            writef("%?\n", metSP[rstDim, xyzDim, ..]);
 
         //////////////////////////////
         ///   Calculate Jacobian   ///
@@ -740,7 +740,7 @@ module Mapping
           jacSP[spIdx] = determinant(metSP[.., .., spIdx]);
 
         writeln();
-        writef("Jacobians: %.4t", jacSP);
+        writef("Jacobians: %?", jacSP);
       }
     }
 
@@ -775,7 +775,7 @@ module Mapping
 
         writeln();
         writeln("SP Coordinates:");
-        writef("%.4t\n", xyzSP);
+        writef("%?\n", xyzSP);
 
         /////////////////////////////////////
         ///   Calculate mapping metrics   ///
@@ -788,7 +788,7 @@ module Mapping
         writeln("SP Metric Terms:");
         for xyzDim in 1..2 do
           for rstDim in 1..2 do
-            writef("%.4t\n", metSP[rstDim, xyzDim, ..]);
+            writef("%?\n", metSP[rstDim, xyzDim, ..]);
 
         //////////////////////////////
         ///   Calculate Jacobian   ///
@@ -798,7 +798,7 @@ module Mapping
           jacSP[spIdx] = determinant(metSP[.., .., spIdx]);
 
         writeln();
-        writef("Jacobians: %.4t", jacSP);
+        writef("Jacobians: %?", jacSP);
       }
     }
 
@@ -833,7 +833,7 @@ module Mapping
 
         writeln();
         writeln("SP Coordinates:");
-        writef("%.4t\n", xyzSP);
+        writef("%?\n", xyzSP);
 
         /////////////////////////////////////
         ///   Calculate mapping metrics   ///
@@ -846,7 +846,7 @@ module Mapping
         writeln("SP Metric Terms:");
         for xyzDim in 1..2 do
           for rstDim in 1..2 do
-            writef("%.4t\n", metSP[rstDim, xyzDim, ..]);
+            writef("%?\n", metSP[rstDim, xyzDim, ..]);
 
         //////////////////////////////
         ///   Calculate Jacobian   ///
@@ -856,7 +856,7 @@ module Mapping
           jacSP[spIdx] = determinant(metSP[.., .., spIdx]);
 
         writeln();
-        writef("Jacobians: %.4t", jacSP);
+        writef("Jacobians: %?", jacSP);
       }
     }
   }

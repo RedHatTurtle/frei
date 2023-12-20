@@ -210,24 +210,24 @@ module Limiter
       }
 
       writeln();
-      writef("  Sin Stable degree: %2i\n",    troubled_cell_marker( nodalSin, jacobian , TOPO_LINE, polyDegree));
-      writef("  Original Solution: %{ ht}\n", nodalSin);
-      writef("  Limited Solution:  %{ ht}\n", projection_limiter(   nodalSin, TOPO_LINE, polyDegree ,
-                                              troubled_cell_marker( nodalSin, jacobian , TOPO_LINE, polyDegree)));
+      writef("  Sin Stable degree:  %2i\n",    troubled_cell_marker( nodalSin, jacobian , TOPO_LINE, polyDegree));
+      writef("  Original Solution:  %?\n", nodalSin);
+      writef("  Limited Solution:   %?\n", projection_limiter(   nodalSin, TOPO_LINE, polyDegree ,
+                                               troubled_cell_marker( nodalSin, jacobian , TOPO_LINE, polyDegree)));
       writeln();
-      writef("  Exp Stable degree: %2i\n",    troubled_cell_marker( nodalExp, jacobian , TOPO_LINE, polyDegree));
-      writef("  Original Solution: %{ ht}\n", nodalExp);
-      writef("  Limited Solution:  %{ ht}\n", projection_limiter(   nodalExp, TOPO_LINE, polyDegree ,
-                                              troubled_cell_marker( nodalExp, jacobian , TOPO_LINE, polyDegree)));
+      writef("  Exp Stable degree:  %2i\n",    troubled_cell_marker( nodalExp, jacobian , TOPO_LINE, polyDegree));
+      writef("  Original Solution:  %?\n", nodalExp);
+      writef("  Limited Solution:   %?\n", projection_limiter(   nodalExp, TOPO_LINE, polyDegree ,
+                                               troubled_cell_marker( nodalExp, jacobian , TOPO_LINE, polyDegree)));
       writeln();
-      writef("  Log Stable degree: %2i\n",    troubled_cell_marker( nodalLog, jacobian , TOPO_LINE, polyDegree));
-      writef("  Original Solution: %{+ht}\n", nodalLog);
-      writef("  Limited Solution:  %{ ht}\n", projection_limiter(   nodalLog, TOPO_LINE, polyDegree ,
+      writef("  Log Stable degree:  %2i\n",    troubled_cell_marker( nodalLog, jacobian , TOPO_LINE, polyDegree));
+      writef("  Original Solution:  %?\n", nodalLog);
+      writef("  Limited Solution:   %?\n", projection_limiter(   nodalLog, TOPO_LINE, polyDegree ,
                                               troubled_cell_marker( nodalLog, jacobian , TOPO_LINE, polyDegree)));
       writeln();
       writef("  Step Stable degree: %2i\n",   troubled_cell_marker(nodalStep, jacobian, TOPO_LINE, polyDegree));
-      writef("  Original Solution: %{ ht}\n", nodalStep);
-      writef("  Limited Solution:  %{ ht}\n", projection_limiter(  nodalStep, TOPO_LINE, polyDegree ,
+      writef("  Original Solution:  %?\n", nodalStep);
+      writef("  Limited Solution:   %?\n", projection_limiter(  nodalStep, TOPO_LINE, polyDegree ,
                                               troubled_cell_marker(nodalStep, jacobian, TOPO_LINE, polyDegree)));
     }
 
@@ -266,24 +266,24 @@ module Limiter
       }
 
       writeln();
-      writef("  Sin Stable degree: %2i\n",    troubled_cell_marker( nodalSin , jacobian, TOPO_QUAD, polyDegree));
-      writef("  Original Solution: %{ ht}\n", nodalSin);
-      writef("  Limited Solution:  %{ ht}\n", projection_limiter(   nodalSin , TOPO_QUAD, polyDegree ,
-                                              troubled_cell_marker( nodalSin , jacobian, TOPO_QUAD, polyDegree)));
+      writef("  Sin Stable degree:  %2i\n",    troubled_cell_marker( nodalSin , jacobian, TOPO_QUAD, polyDegree));
+      writef("  Original Solution:  %?\n", nodalSin);
+      writef("  Limited Solution:   %?\n", projection_limiter(   nodalSin , TOPO_QUAD, polyDegree ,
+                                               troubled_cell_marker( nodalSin , jacobian, TOPO_QUAD, polyDegree)));
       writeln();
-      writef("  Exp Stable degree: %2i\n",    troubled_cell_marker( nodalExp , jacobian, TOPO_QUAD, polyDegree));
-      writef("  Original Solution: %{ ht}\n", nodalExp);
-      writef("  Limited Solution:  %{ ht}\n", projection_limiter(   nodalExp , TOPO_QUAD, polyDegree ,
-                                              troubled_cell_marker( nodalExp , jacobian, TOPO_QUAD, polyDegree)));
+      writef("  Exp Stable degree:  %2i\n",    troubled_cell_marker( nodalExp , jacobian, TOPO_QUAD, polyDegree));
+      writef("  Original Solution:  %?\n", nodalExp);
+      writef("  Limited Solution:   %?\n", projection_limiter(   nodalExp , TOPO_QUAD, polyDegree ,
+                                               troubled_cell_marker( nodalExp , jacobian, TOPO_QUAD, polyDegree)));
       writeln();
-      writef("  Log Stable degree: %2i\n",    troubled_cell_marker( nodalLog , jacobian, TOPO_QUAD, polyDegree));
-      writef("  Original Solution: %{ ht}\n", nodalLog);
-      writef("  Limited Solution:  %{ ht}\n", projection_limiter(   nodalLog , TOPO_QUAD, polyDegree ,
+      writef("  Log Stable degree:  %2i\n",    troubled_cell_marker( nodalLog , jacobian, TOPO_QUAD, polyDegree));
+      writef("  Original Solution:  %?\n", nodalLog);
+      writef("  Limited Solution:   %?\n", projection_limiter(   nodalLog , TOPO_QUAD, polyDegree ,
                                               troubled_cell_marker( nodalLog , jacobian, TOPO_QUAD, polyDegree)));
       writeln();
       writef("  Step Stable degree: %2i\n",    troubled_cell_marker(nodalStep, jacobian, TOPO_QUAD, polyDegree));
-      writef("  Original Solution:  %{ ht}\n", nodalStep);
-      writef("  Limited Solution:   %{ ht}\n", projection_limiter(  nodalStep, TOPO_QUAD, polyDegree ,
+      writef("  Original Solution:  %?\n", nodalStep);
+      writef("  Limited Solution:   %?\n", projection_limiter(  nodalStep, TOPO_QUAD, polyDegree ,
                                                troubled_cell_marker(nodalStep, jacobian, TOPO_QUAD, polyDegree)));
     }
   }

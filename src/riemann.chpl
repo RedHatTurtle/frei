@@ -926,40 +926,40 @@ module Riemann
       writef("\n");
       writef("  Test 1:\n");
       writef("    Face normal unit vectors:\n");
-      writef("      Normal 1 %t: %+.8ht\n",    nrm1[1..1].domain,    nrm1[1..1]);
-      writef("      UniNrm 1 %t: %+.8ht\n", uniNrm1[1..1].domain, uniNrm1[1..1]);
+      writef("      Normal 1 %?: %?\n",    nrm1[1..1].domain,    nrm1[1..1]);
+      writef("      UniNrm 1 %?: %?\n", uniNrm1[1..1].domain, uniNrm1[1..1]);
       writef("\n");
       writef("    Conserved variables:\n");
-      writef("      Left  %t: %+.8ht\n", consL1.domain, consL1);
-      writef("      Right %t: %+.8ht\n", consR1.domain, consR1);
+      writef("      Left  %?: %?\n", consL1.domain, consL1);
+      writef("      Right %?: %?\n", consR1.domain, consR1);
       writef("\n");
-      writef("    Left  Euler Flux %t: %+.8ht\n", dot( uniNrm1[1..1], euler_flux_cv(consL1, fGamma)).domain,
-                                                  dot( uniNrm1[1..1], euler_flux_cv(consL1, fGamma))       );
-      writef("    Right Euler Flux %t: %+.8ht\n", dot( uniNrm1[1..1], euler_flux_cv(consR1, fGamma)).domain,
-                                                  dot( uniNrm1[1..1], euler_flux_cv(consR1, fGamma))       );
-      writef("    1D  Roe     Flux %t: %+.8ht\n", roe_1d(consR1, consL1, nrm1[1..1]).domain,
-                                                  roe_1d(consR1, consL1, nrm1[1..1])       );
-      writef("    Gen Roe 1D  Flux %t: %+.8ht\n", roe(   consR1, consL1, nrm1[1..1]).domain,
-                                                  roe(   consR1, consL1, nrm1[1..1])       );
+      writef("    Left  Euler Flux %?: %?\n", dot( uniNrm1[1..1], euler_flux_cv(consL1, fGamma)).domain,
+                                              dot( uniNrm1[1..1], euler_flux_cv(consL1, fGamma))       );
+      writef("    Right Euler Flux %?: %?\n", dot( uniNrm1[1..1], euler_flux_cv(consR1, fGamma)).domain,
+                                              dot( uniNrm1[1..1], euler_flux_cv(consR1, fGamma))       );
+      writef("    1D  Roe     Flux %?: %?\n", roe_1d(consR1, consL1, nrm1[1..1]).domain,
+                                              roe_1d(consR1, consL1, nrm1[1..1])       );
+      writef("    Gen Roe 1D  Flux %?: %?\n", roe(   consR1, consL1, nrm1[1..1]).domain,
+                                              roe(   consR1, consL1, nrm1[1..1])       );
 
       writef("\n");
       writef("  Test 2:\n");
       writef("    Face normal unit vectors:\n");
-      writef("      Normal 2 %t: %+.8ht\n",    nrm2[1..1].domain,    nrm2[1..1]);
-      writef("      UniNrm 2 %t: %+.8ht\n", uniNrm2[1..1].domain, uniNrm2[1..1]);
+      writef("      Normal 2 %?: %?\n",    nrm2[1..1].domain,    nrm2[1..1]);
+      writef("      UniNrm 2 %?: %?\n", uniNrm2[1..1].domain, uniNrm2[1..1]);
       writef("\n");
       writef("    Conserved variables:\n");
-      writef("      Left  %t: %+.8ht\n", consL2.domain, consL2);
-      writef("      Right %t: %+.8ht\n", consR2.domain, consR2);
+      writef("      Left  %?: %?\n", consL2.domain, consL2);
+      writef("      Right %?: %?\n", consR2.domain, consR2);
       writef("\n");
-      writef("    Left  Euler Flux %t: %+.8ht\n", dot( uniNrm2[1..1], euler_flux_cv(consL2, fGamma)).domain,
-                                                  dot( uniNrm2[1..1], euler_flux_cv(consL2, fGamma))       );
-      writef("    Right Euler Flux %t: %+.8ht\n", dot( uniNrm2[1..1], euler_flux_cv(consR2, fGamma)).domain,
-                                                  dot( uniNrm2[1..1], euler_flux_cv(consR2, fGamma))       );
-      writef("    1D  Roe     Flux %t: %+.8ht\n", roe_1d(consR2, consL2, nrm2[1..1]).domain,
-                                                  roe_1d(consR2, consL2, nrm2[1..1])       );
-      writef("    Gen Roe 1D  Flux %t: %+.8ht\n", roe(   consR2, consL2, nrm2[1..1]).domain,
-                                                  roe(   consR2, consL2, nrm2[1..1])       );
+      writef("    Left  Euler Flux %?: %?\n", dot( uniNrm2[1..1], euler_flux_cv(consL2, fGamma)).domain,
+                                              dot( uniNrm2[1..1], euler_flux_cv(consL2, fGamma))       );
+      writef("    Right Euler Flux %?: %?\n", dot( uniNrm2[1..1], euler_flux_cv(consR2, fGamma)).domain,
+                                              dot( uniNrm2[1..1], euler_flux_cv(consR2, fGamma))       );
+      writef("    1D  Roe     Flux %?: %?\n", roe_1d(consR2, consL2, nrm2[1..1]).domain,
+                                              roe_1d(consR2, consL2, nrm2[1..1])       );
+      writef("    Gen Roe 1D  Flux %?: %?\n", roe(   consR2, consL2, nrm2[1..1]).domain,
+                                              roe(   consR2, consL2, nrm2[1..1])       );
     }
 
     writeln();
@@ -981,65 +981,65 @@ module Riemann
       writef("\n");
       writef("  Test 1:\n");
       writef("    Face normal unit vectors:\n");
-      writef("      Normal 1 %t: %+.8ht\n",    nrm1[1..2].domain,    nrm1[1..2]);
-      writef("      UniNrm 1 %t: %+.8ht\n", uniNrm1[1..2].domain, uniNrm1[1..2]);
+      writef("      Normal 1 %?: %?\n",    nrm1[1..2].domain,    nrm1[1..2]);
+      writef("      UniNrm 1 %?: %?\n", uniNrm1[1..2].domain, uniNrm1[1..2]);
       writef("\n");
       writef("    Conserved variables:\n");
-      writef("      Left  1 %t: %+.8ht\n", consL1.domain, consL1);
-      writef("      Right 1 %t: %+.8ht\n", consR1.domain, consR1);
+      writef("      Left  1 %?: %?\n", consL1.domain, consL1);
+      writef("      Right 1 %?: %?\n", consR1.domain, consR1);
       writef("\n");
-      writef("    Left  Euler Flux %t: %+.8ht\n", dot( uniNrm1[1..2], euler_flux_cv(consL1, fGamma)).domain,
-                                                  dot( uniNrm1[1..2], euler_flux_cv(consL1, fGamma))       );
-      writef("    Right Euler Flux %t: %+.8ht\n", dot( uniNrm1[1..2], euler_flux_cv(consR1, fGamma)).domain,
-                                                  dot( uniNrm1[1..2], euler_flux_cv(consR1, fGamma))       );
-      writef("    2D  Roe     Flux %t: %+.8ht\n", roe_2d(         consL1, consR1, nrm1[1..2]).domain,
-                                                  roe_2d(         consL1, consR1, nrm1[1..2])       );
-      writef("    Gen Roe 2D  Flux %t: %+.8ht\n", roe(            consL1, consR1, nrm1[1..2]).domain,
-                                                  roe(            consL1, consR1, nrm1[1..2])       );
-      writef("    2D  RotRHLL Flux %t: %+.8ht\n", rotated_rhll_2d(consL1, consR1, nrm1[1..2]).domain,
-                                                  rotated_rhll_2d(consL1, consR1, nrm1[1..2])       );
+      writef("    Left  Euler Flux %?: %?\n", dot( uniNrm1[1..2], euler_flux_cv(consL1, fGamma)).domain,
+                                              dot( uniNrm1[1..2], euler_flux_cv(consL1, fGamma))       );
+      writef("    Right Euler Flux %?: %?\n", dot( uniNrm1[1..2], euler_flux_cv(consR1, fGamma)).domain,
+                                              dot( uniNrm1[1..2], euler_flux_cv(consR1, fGamma))       );
+      writef("    2D  Roe     Flux %?: %?\n", roe_2d(         consL1, consR1, nrm1[1..2]).domain,
+                                              roe_2d(         consL1, consR1, nrm1[1..2])       );
+      writef("    Gen Roe 2D  Flux %?: %?\n", roe(            consL1, consR1, nrm1[1..2]).domain,
+                                              roe(            consL1, consR1, nrm1[1..2])       );
+      writef("    2D  RotRHLL Flux %?: %?\n", rotated_rhll_2d(consL1, consR1, nrm1[1..2]).domain,
+                                              rotated_rhll_2d(consL1, consR1, nrm1[1..2])       );
 
       writef("\n");
       writef("  Test 2:\n");
       writef("    Face normal unit vectors:\n");
-      writef("      Normal 2 %t: %+.8ht\n",    nrm2[1..2].domain,    nrm2[1..2]);
-      writef("      UniNrm 2 %t: %+.8ht\n", uniNrm2[1..2].domain, uniNrm2[1..2]);
+      writef("      Normal 2 %?: %?\n",    nrm2[1..2].domain,    nrm2[1..2]);
+      writef("      UniNrm 2 %?: %?\n", uniNrm2[1..2].domain, uniNrm2[1..2]);
       writef("\n");
       writef("    Conserved variables:\n");
-      writef("      Left  2 %t: %+.8ht\n", consL2.domain, consL2);
-      writef("      Right 2 %t: %+.8ht\n", consR2.domain, consR2);
+      writef("      Left  2 %?: %?\n", consL2.domain, consL2);
+      writef("      Right 2 %?: %?\n", consR2.domain, consR2);
       writef("\n");
-      writef("    Left  Euler Flux %t: %+.8ht\n", dot( uniNrm2[1..2], euler_flux_cv(consL2, fGamma)).domain,
-                                                  dot( uniNrm2[1..2], euler_flux_cv(consL2, fGamma))       );
-      writef("    Right Euler Flux %t: %+.8ht\n", dot( uniNrm2[1..2], euler_flux_cv(consR2, fGamma)).domain,
-                                                  dot( uniNrm2[1..2], euler_flux_cv(consR2, fGamma))       );
-      writef("    2D  Roe     Flux %t: %+.8ht\n", roe_2d(         consL2, consR2, nrm2[1..2]).domain,
-                                                  roe_2d(         consL2, consR2, nrm2[1..2])       );
-      writef("    Gen Roe 2D  Flux %t: %+.8ht\n", roe(            consL2, consR2, nrm2[1..2]).domain,
-                                                  roe(            consL2, consR2, nrm2[1..2])       );
-      writef("    2D  RotRHLL Flux %t: %+.8ht\n", rotated_rhll_2d(consL2, consR2, nrm2[1..2]).domain,
-                                                  rotated_rhll_2d(consL2, consR2, nrm2[1..2])       );
+      writef("    Left  Euler Flux %?: %?\n", dot( uniNrm2[1..2], euler_flux_cv(consL2, fGamma)).domain,
+                                              dot( uniNrm2[1..2], euler_flux_cv(consL2, fGamma))       );
+      writef("    Right Euler Flux %?: %?\n", dot( uniNrm2[1..2], euler_flux_cv(consR2, fGamma)).domain,
+                                              dot( uniNrm2[1..2], euler_flux_cv(consR2, fGamma))       );
+      writef("    2D  Roe     Flux %?: %?\n", roe_2d(         consL2, consR2, nrm2[1..2]).domain,
+                                              roe_2d(         consL2, consR2, nrm2[1..2])       );
+      writef("    Gen Roe 2D  Flux %?: %?\n", roe(            consL2, consR2, nrm2[1..2]).domain,
+                                              roe(            consL2, consR2, nrm2[1..2])       );
+      writef("    2D  RotRHLL Flux %?: %?\n", rotated_rhll_2d(consL2, consR2, nrm2[1..2]).domain,
+                                              rotated_rhll_2d(consL2, consR2, nrm2[1..2])       );
 
       writef("\n");
       writef("  Test 3:\n");
       writef("    Face normal unit vectors:\n");
-      writef("      Normal 3 %t: %+.8ht\n",    nrm3[1..2].domain,    nrm3[1..2]);
-      writef("      UniNrm 3 %t: %+.8ht\n", uniNrm3[1..2].domain, uniNrm3[1..2]);
+      writef("      Normal 3 %?: %?\n",    nrm3[1..2].domain,    nrm3[1..2]);
+      writef("      UniNrm 3 %?: %?\n", uniNrm3[1..2].domain, uniNrm3[1..2]);
       writef("\n");
       writef("    Conserved variables:\n");
-      writef("      Left  3 %t: %+.8ht\n", consL3.domain, consL3);
-      writef("      Right 3 %t: %+.8ht\n", consR3.domain, consR3);
+      writef("      Left  3 %?: %?\n", consL3.domain, consL3);
+      writef("      Right 3 %?: %?\n", consR3.domain, consR3);
       writef("\n");
-      writef("    Left  Euler Flux %t: %+.8ht\n", dot( uniNrm3[1..2], euler_flux_cv(consL3, fGamma)).domain,
-                                                  dot( uniNrm3[1..2], euler_flux_cv(consL3, fGamma))       );
-      writef("    Right Euler Flux %t: %+.8ht\n", dot( uniNrm3[1..2], euler_flux_cv(consR3, fGamma)).domain,
-                                                  dot( uniNrm3[1..2], euler_flux_cv(consR3, fGamma))       );
-      writef("    2D  Roe     Flux %t: %+.8ht\n", roe_2d(         consL3, consR3, nrm3[1..2]).domain,
-                                                  roe_2d(         consL3, consR3, nrm3[1..2])       );
-      writef("    Gen Roe 2D  Flux %t: %+.8ht\n", roe(            consL3, consR3, nrm3[1..2]).domain,
-                                                  roe(            consL3, consR3, nrm3[1..2])       );
-      writef("    2D  RotRHLL Flux %t: %+.8ht\n", rotated_rhll_2d(consL3, consR3, nrm3[1..2]).domain,
-                                                  rotated_rhll_2d(consL3, consR3, nrm3[1..2]));
+      writef("    Left  Euler Flux %?: %?\n", dot( uniNrm3[1..2], euler_flux_cv(consL3, fGamma)).domain,
+                                              dot( uniNrm3[1..2], euler_flux_cv(consL3, fGamma))       );
+      writef("    Right Euler Flux %?: %?\n", dot( uniNrm3[1..2], euler_flux_cv(consR3, fGamma)).domain,
+                                              dot( uniNrm3[1..2], euler_flux_cv(consR3, fGamma))       );
+      writef("    2D  Roe     Flux %?: %?\n", roe_2d(         consL3, consR3, nrm3[1..2]).domain,
+                                              roe_2d(         consL3, consR3, nrm3[1..2])       );
+      writef("    Gen Roe 2D  Flux %?: %?\n", roe(            consL3, consR3, nrm3[1..2]).domain,
+                                              roe(            consL3, consR3, nrm3[1..2])       );
+      writef("    2D  RotRHLL Flux %?: %?\n", rotated_rhll_2d(consL3, consR3, nrm3[1..2]).domain,
+                                              rotated_rhll_2d(consL3, consR3, nrm3[1..2]));
     }
 
     writeln();
@@ -1061,65 +1061,65 @@ module Riemann
       writef("\n");
       writef("  Test 1:\n");
       writef("    Face normal unit vectors:\n");
-      writef("      Normal 1 %t: %+.8ht\n",    nrm1[1..3].domain,    nrm1[1..3]);
-      writef("      UniNrm 1 %t: %+.8ht\n", uniNrm1[1..3].domain, uniNrm1[1..3]);
+      writef("      Normal 1 %?: %?\n",    nrm1[1..3].domain,    nrm1[1..3]);
+      writef("      UniNrm 1 %?: %?\n", uniNrm1[1..3].domain, uniNrm1[1..3]);
       writef("\n");
       writef("    Conserved variables:\n");
-      writef("      Left  1 %t: %+.8ht\n", consL1.domain, consL1);
-      writef("      Right 1 %t: %+.8ht\n", consR1.domain, consR1);
+      writef("      Left  1 %?: %?\n", consL1.domain, consL1);
+      writef("      Right 1 %?: %?\n", consR1.domain, consR1);
       writef("\n");
-      writef("    Left  Euler Flux %t: %+.8ht\n", dot( uniNrm1[1..3], euler_flux_cv(consL1, fGamma)).domain,
-                                                  dot( uniNrm1[1..3], euler_flux_cv(consL1, fGamma))       );
-      writef("    Right Euler Flux %t: %+.8ht\n", dot( uniNrm1[1..3], euler_flux_cv(consR1, fGamma)).domain,
-                                                  dot( uniNrm1[1..3], euler_flux_cv(consR1, fGamma))       );
-      writef("    3D  Roe     Flux %t: %+.8ht\n", roe_3d(         consL1, consR1, nrm1[1..3]).domain,
-                                                  roe_3d(         consL1, consR1, nrm1[1..3])       );
-      writef("    Gen Roe 3D  Flux %t: %+.8ht\n", roe(            consL1, consR1, nrm1[1..3]).domain,
-                                                  roe(            consL1, consR1, nrm1[1..3])       );
-      writef("    3D  RotRHLL Flux %t: %+.8ht\n", rotated_rhll_3d(consL1, consR1, nrm1[1..3]).domain,
-                                                  rotated_rhll_3d(consL1, consR1, nrm1[1..3])       );
+      writef("    Left  Euler Flux %?: %?\n", dot( uniNrm1[1..3], euler_flux_cv(consL1, fGamma)).domain,
+                                              dot( uniNrm1[1..3], euler_flux_cv(consL1, fGamma))       );
+      writef("    Right Euler Flux %?: %?\n", dot( uniNrm1[1..3], euler_flux_cv(consR1, fGamma)).domain,
+                                              dot( uniNrm1[1..3], euler_flux_cv(consR1, fGamma))       );
+      writef("    3D  Roe     Flux %?: %?\n", roe_3d(         consL1, consR1, nrm1[1..3]).domain,
+                                              roe_3d(         consL1, consR1, nrm1[1..3])       );
+      writef("    Gen Roe 3D  Flux %?: %?\n", roe(            consL1, consR1, nrm1[1..3]).domain,
+                                              roe(            consL1, consR1, nrm1[1..3])       );
+      writef("    3D  RotRHLL Flux %?: %?\n", rotated_rhll_3d(consL1, consR1, nrm1[1..3]).domain,
+                                              rotated_rhll_3d(consL1, consR1, nrm1[1..3])       );
 
       writef("\n");
       writef("  Test 2:\n");
       writef("    Face normal unit vectors:\n");
-      writef("      Normal 2 %t: %+.8ht\n",    nrm2[1..3].domain,    nrm2[1..3]);
-      writef("      UniNrm 2 %t: %+.8ht\n", uniNrm2[1..3].domain, uniNrm2[1..3]);
+      writef("      Normal 2 %?: %?\n",    nrm2[1..3].domain,    nrm2[1..3]);
+      writef("      UniNrm 2 %?: %?\n", uniNrm2[1..3].domain, uniNrm2[1..3]);
       writef("\n");
       writef("    Conserved variables:\n");
-      writef("      Left  2 %t: %+.8ht\n", consL2.domain, consL1);
-      writef("      Right 2 %t: %+.8ht\n", consR2.domain, consR1);
+      writef("      Left  2 %?: %?\n", consL2.domain, consL1);
+      writef("      Right 2 %?: %?\n", consR2.domain, consR1);
       writef("\n");
-      writef("    Left  Euler Flux %t: %+.8ht\n", dot( uniNrm2[1..3], euler_flux_cv(consL1, fGamma)).domain,
-                                                  dot( uniNrm2[1..3], euler_flux_cv(consL1, fGamma))       );
-      writef("    Right Euler Flux %t: %+.8ht\n", dot( uniNrm2[1..3], euler_flux_cv(consR1, fGamma)).domain,
-                                                  dot( uniNrm2[1..3], euler_flux_cv(consR1, fGamma))       );
-      writef("    3D  Roe     Flux %t: %+.8ht\n", roe_3d(         consL2, consR2, nrm2[1..3]).domain,
-                                                  roe_3d(         consL2, consR2, nrm2[1..3])       );
-      writef("    Gen Roe 3D  Flux %t: %+.8ht\n", roe(            consL2, consR2, nrm2[1..3]).domain,
-                                                  roe(            consL2, consR2, nrm2[1..3])       );
-      writef("    3D  RotRHLL Flux %t: %+.8ht\n", rotated_rhll_3d(consL2, consR2, nrm2[1..3]).domain,
-                                                  rotated_rhll_3d(consL2, consR2, nrm2[1..3])       );
+      writef("    Left  Euler Flux %?: %?\n", dot( uniNrm2[1..3], euler_flux_cv(consL1, fGamma)).domain,
+                                              dot( uniNrm2[1..3], euler_flux_cv(consL1, fGamma))       );
+      writef("    Right Euler Flux %?: %?\n", dot( uniNrm2[1..3], euler_flux_cv(consR1, fGamma)).domain,
+                                              dot( uniNrm2[1..3], euler_flux_cv(consR1, fGamma))       );
+      writef("    3D  Roe     Flux %?: %?\n", roe_3d(         consL2, consR2, nrm2[1..3]).domain,
+                                              roe_3d(         consL2, consR2, nrm2[1..3])       );
+      writef("    Gen Roe 3D  Flux %?: %?\n", roe(            consL2, consR2, nrm2[1..3]).domain,
+                                              roe(            consL2, consR2, nrm2[1..3])       );
+      writef("    3D  RotRHLL Flux %?: %?\n", rotated_rhll_3d(consL2, consR2, nrm2[1..3]).domain,
+                                              rotated_rhll_3d(consL2, consR2, nrm2[1..3])       );
 
       writef("\n");
       writef("  Test 3:\n");
       writef("    Face normal unit vectors:\n");
-      writef("      Normal 3 %t: %+.8ht\n",    nrm3[1..3].domain,    nrm3[1..3]);
-      writef("      UniNrm 3 %t: %+.8ht\n", uniNrm3[1..3].domain, uniNrm3[1..3]);
+      writef("      Normal 3 %?: %?\n",    nrm3[1..3].domain,    nrm3[1..3]);
+      writef("      UniNrm 3 %?: %?\n", uniNrm3[1..3].domain, uniNrm3[1..3]);
       writef("\n");
       writef("    Conserved variables:\n");
-      writef("      Left  3 %t: %+.8ht\n", consL3.domain, consL1);
-      writef("      Right 3 %t: %+.8ht\n", consR3.domain, consR1);
+      writef("      Left  3 %?: %?\n", consL3.domain, consL1);
+      writef("      Right 3 %?: %?\n", consR3.domain, consR1);
       writef("\n");
-      writef("    Left  Euler Flux %t: %+.8ht\n", dot( uniNrm3[1..3], euler_flux_cv(consL1, fGamma)).domain,
-                                                  dot( uniNrm3[1..3], euler_flux_cv(consL1, fGamma))       );
-      writef("    Right Euler Flux %t: %+.8ht\n", dot( uniNrm3[1..3], euler_flux_cv(consR1, fGamma)).domain,
-                                                  dot( uniNrm3[1..3], euler_flux_cv(consR1, fGamma))       );
-      writef("    3D  Roe     Flux %t: %+.8ht\n", roe_3d(         consL3, consR3, nrm3[1..3]).domain,
-                                                  roe_3d(         consL3, consR3, nrm3[1..3])       );
-      writef("    Gen Roe 3D  Flux %t: %+.8ht\n", roe(            consL3, consR3, nrm3[1..3]).domain,
-                                                  roe(            consL3, consR3, nrm3[1..3])       );
-      writef("    3D  RotRHLL Flux %t: %+.8ht\n", rotated_rhll_3d(consL3, consR3, nrm3[1..3]).domain,
-                                                  rotated_rhll_3d(consL3, consR3, nrm3[1..3])       );
+      writef("    Left  Euler Flux %?: %?\n", dot( uniNrm3[1..3], euler_flux_cv(consL1, fGamma)).domain,
+                                              dot( uniNrm3[1..3], euler_flux_cv(consL1, fGamma))       );
+      writef("    Right Euler Flux %?: %?\n", dot( uniNrm3[1..3], euler_flux_cv(consR1, fGamma)).domain,
+                                              dot( uniNrm3[1..3], euler_flux_cv(consR1, fGamma))       );
+      writef("    3D  Roe     Flux %?: %?\n", roe_3d(         consL3, consR3, nrm3[1..3]).domain,
+                                              roe_3d(         consL3, consR3, nrm3[1..3])       );
+      writef("    Gen Roe 3D  Flux %?: %?\n", roe(            consL3, consR3, nrm3[1..3]).domain,
+                                              roe(            consL3, consR3, nrm3[1..3])       );
+      writef("    3D  RotRHLL Flux %?: %?\n", rotated_rhll_3d(consL3, consR3, nrm3[1..3]).domain,
+                                              rotated_rhll_3d(consL3, consR3, nrm3[1..3])       );
 
     }
   }
