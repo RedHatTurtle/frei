@@ -572,7 +572,9 @@ module Interpolation
     writeln("Interpolation Basis");
     for i in 0..9 {
       basis[i,..] = eval_LagrangePoly1D_array(x[i], node);
-      writef("For x_%i = %7.4dr : %?\n", i, x[i], basis[i,..]);
+      writef("For x_%i = %7.4dr :", i, x[i]);
+      for j in 0..9 do writef(" % .4er", basis[i,j]);
+      writef("\n");
     }
     writeln();
 
@@ -594,7 +596,9 @@ module Interpolation
     writeln("Interpolation Derivative Basis");
     for i in 0..9 {
       basisDeriv[i,..] = eval_DLagrangeDx_array(x[i], node);
-      writef("For x_%i = %7.4dr : %?", i, x[i], basisDeriv[i,..]);
+      writef("For x_%i = %7.4dr :", i, x[i]);
+      for j in 0..9 do writef(" % .4er", basis[i,j]);
+      writef("\n");
     }
     writeln();
 
