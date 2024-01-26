@@ -1110,17 +1110,21 @@ module Riemann
       writef("      Left  3 %?: %?\n", consL3.domain, consL1);
       writef("      Right 3 %?: %?\n", consR3.domain, consR1);
       writef("\n");
-      writef("    Left  Euler Flux %?: %?\n", dot( uniNrm3[1..3], euler_flux_cv(consL1, fGamma)).domain,
-                                              dot( uniNrm3[1..3], euler_flux_cv(consL1, fGamma))       );
-      writef("    Right Euler Flux %?: %?\n", dot( uniNrm3[1..3], euler_flux_cv(consR1, fGamma)).domain,
-                                              dot( uniNrm3[1..3], euler_flux_cv(consR1, fGamma))       );
-      writef("    3D  Roe     Flux %?: %?\n", roe_3d(         consL3, consR3, nrm3[1..3]).domain,
-                                              roe_3d(         consL3, consR3, nrm3[1..3])       );
-      writef("    Gen Roe 3D  Flux %?: %?\n", roe(            consL3, consR3, nrm3[1..3]).domain,
-                                              roe(            consL3, consR3, nrm3[1..3])       );
-      writef("    3D  RotRHLL Flux %?: %?\n", rotated_rhll_3d(consL3, consR3, nrm3[1..3]).domain,
-                                              rotated_rhll_3d(consL3, consR3, nrm3[1..3])       );
-
+      stdout.withSerializer(new chplSerializer()).writef("    Left  Euler Flux %?: %?\n"                          ,
+                                                         dot( uniNrm3[1..3], euler_flux_cv(consL1, fGamma)).domain,
+                                                         dot( uniNrm3[1..3], euler_flux_cv(consL1, fGamma))       );
+      stdout.withSerializer(new chplSerializer()).writef("    Right Euler Flux %?: %?\n"                          ,
+                                                         dot( uniNrm3[1..3], euler_flux_cv(consR1, fGamma)).domain,
+                                                         dot( uniNrm3[1..3], euler_flux_cv(consR1, fGamma))       );
+      stdout.withSerializer(new chplSerializer()).writef("    3D  Roe     Flux %?: %?\n"                   ,
+                                                         roe_3d(         consL3, consR3, nrm3[1..3]).domain,
+                                                         roe_3d(         consL3, consR3, nrm3[1..3])       );
+      stdout.withSerializer(new chplSerializer()).writef("    Gen Roe 3D  Flux %?: %?\n"                   ,
+                                                         roe(            consL3, consR3, nrm3[1..3]).domain,
+                                                         roe(            consL3, consR3, nrm3[1..3])       );
+      stdout.withSerializer(new chplSerializer()).writef("    3D  RotRHLL Flux %?: %?\n"                   ,
+                                                         rotated_rhll_3d(consL3, consR3, nrm3[1..3]).domain,
+                                                         rotated_rhll_3d(consL3, consR3, nrm3[1..3])       );
     }
   }
 }
