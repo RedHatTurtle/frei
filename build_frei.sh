@@ -77,7 +77,7 @@ if [ "${-#*i}" == "$-" ]; then
     On_IWhite='\033[0;107m'   # White
 fi
 
-# Default sucessful and failed build messages
+# Default successful and failed build messages
 MSG_DONE="${BGreen}Done${Color_Off}"
 MSG_FAIL="${BRed}Fail${Color_Off}"
 
@@ -196,15 +196,15 @@ FLAG_SL="--local"
 FLAG_ML="--no-local"
 
 if [[ $@ =~ --sl       ]]; then
-    FLAG_LOCALE=$FLAG_SL
+    LOC_FLAG=$FLAG_SL
     BLD_LOCALE="sl";
     VER_LOCALE="${UBlue}Single Locale${Color_Off}"
 elif [[ $@ =~ --ml       ]]; then
-    FLAG_LOCALE=$FLAG_ML
+    LOC_FLAG=$FLAG_ML
     BLD_LOCALE="ml";
     VER_LOCALE="${UBlue}Multi Locale${Color_Off}"
 else
-    FLAG_LOCALE=$FLAG_SL
+    LOC_FLAG=$FLAG_SL
     BLD_LOCALE="sl";
     VER_LOCALE="${UBlue}Single Locale${Color_Off}"
 fi
@@ -267,7 +267,7 @@ if [[ $BUILD_NOBLAS == "true" ]]; then
     echo
     echo -e "Building $VER_LOCALE $VER_MODE $VER_LAPACK version of Frei..."
     echo
-    chpl $BLD_FLAG                                          \
+    chpl $LOC_FLAG $BLD_FLAG                                \
         --set blasImpl=off                                  \
         --set lapackImpl=off                                \
         --main-module "FREI" $SRC_FILES                     \
@@ -313,7 +313,7 @@ if [[ $BUILD_GENERIC == "true" ]]; then
     echo
     echo -e "Building $VER_LOCALE $VER_MODE $VER_LAPACK version of Frei..."
     echo
-    chpl $FLAG_LOCALE $BLD_FLAG                             \
+    chpl $LOC_FLAG $BLD_FLAG                                \
         -I$PATH_TO_BLAS_DIR                                 \
         -L$PATH_TO_BLAS_LIBS -lcblas                        \
         -I$PATH_TO_LAPACK_INCLUDE_DIR                       \
@@ -360,7 +360,7 @@ if [[ $BUILD_OPENBLAS == "true" ]]; then
     echo
     echo -e "Building $VER_LOCALE $VER_MODE $VER_LAPACK version of Frei..."
     echo
-    chpl $FLAG_LOCALE $BLD_FLAG                             \
+    chpl $LOC_FLAG $BLD_FLAG                                \
         -I$PATH_TO_OPENBLAS_DIR                             \
         -L$PATH_TO_OPENBLAS_LIBS -lopenblas                 \
         --main-module "FREI" $SRC_FILES                     \
@@ -407,7 +407,7 @@ if [[ $BUILD_BLIS == "true" ]]; then
     echo
     echo -e "Building $VER_LOCALE $VER_MODE $VER_LAPACK version of Frei..."
     echo
-    chpl $FLAG_LOCALE $BLD_FLAG                             \
+    chpl $LOC_FLAG $BLD_FLAG                                \
         -I$PATH_TO_BLIS_DIR                                 \
         -L$PATH_TO_BLIS_LIBS -lblis                         \
         -I$PATH_TO_LAPACK_INCLUDE_DIR                       \
@@ -453,7 +453,7 @@ if [[ $BUILD_INTEL == "true" ]]; then
     echo
     echo -e "Building $VER_LOCALE $VER_MODE $VER_LAPACK version of Frei..."
     echo
-    chpl $FLAG_LOCALE $BLD_FLAG                             \
+    chpl $LOC_FLAG $BLD_FLAG                                \
         --set blasImpl=mkl                                  \
         --set lapackImpl=mkl                                \
         -I$PATH_TO_MKL_INCLUDES                             \
@@ -505,7 +505,7 @@ if [[ $BUILD_AMD == "true" ]]; then
     echo
     echo -e "Building $VER_LOCALE $VER_MODE $VER_LAPACK version of Frei..."
     echo
-    chpl $FLAG_LOCALE $BLD_FLAG                             \
+    chpl $LOC_FLAG $BLD_FLAG                                \
         -I$PATH_TO_AMD_INCLUDES                             \
         -L$PATH_TO_AMD_LIBS -lblis -lamdlibm -lamdlibm      \
         -I$PATH_TO_LAPACK_INCLUDE_DIR                       \
