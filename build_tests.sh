@@ -82,6 +82,41 @@ MSG_DONE="${BGreen}Done${Color_Off}"
 MSG_FAIL="${BRed}Fail${Color_Off}"
 
 ##################################################
+###   List of FREI Source Files                ###
+##################################################
+
+SRC_FILES="                          \
+    src/FREI.chpl                    \
+    src/fr.chpl                      \
+    src/temporal.chpl                \
+    src/output.chpl                  \
+    src/error.chpl                   \
+    src/boundary.chpl                \
+    src/frmesh.chpl                  \
+    src/mapping.chpl                 \
+    src/mesh.chpl                    \
+    src/gmesh.chpl                   \
+    src/riemann.chpl                 \
+    src/dimensional.chpl             \
+    src/flux.chpl                    \
+    src/correction.chpl              \
+    src/limiter.chpl                 \
+    src/projection.chpl              \
+    src/quadrature.chpl              \
+    src/interpolation.chpl           \
+    src/polynomials.chpl             \
+    src/sourceterm.chpl              \
+    src/init.chpl                    \
+    src/ringleb.chpl                 \
+    src/config.chpl                  \
+    src/input.chpl                   \
+    src/functions/inverse.chpl       \
+    src/functions/determinant.chpl   \
+    src/functions/sorttuple.chpl     \
+    src/parameters.chpl              \
+    src/testing.chpl                 "
+
+##################################################
 ###   Build Tests                              ###
 ##################################################
 
@@ -93,10 +128,9 @@ chpl -o tests/polynomials_tests                                   \
      --warnings                                                   \
      --warn-unstable                                              \
      --detailed-errors                                            \
-     --main-module Polynomials     src/polynomials.chpl           \
-                                   src/parameters.chpl            \
-                                   src/testing.chpl               \
-    2>&1 | tee tests/polynomials_build.log
+     --main-module Polynomials                                    \
+     $SRC_FILES                                                   \
+     2>&1 | tee tests/polynomials_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
 else
@@ -110,11 +144,9 @@ chpl -o tests/quadrature_tests                                    \
      --warnings                                                   \
      --warn-unstable                                              \
      --detailed-errors                                            \
-     --main-module Quadrature      src/quadrature.chpl            \
-                                   src/polynomials.chpl           \
-                                   src/parameters.chpl            \
-                                   src/testing.chpl               \
-    2>&1 | tee tests/quadrature_build.log
+     --main-module Quadrature                                     \
+     $SRC_FILES                                                   \
+     2>&1 | tee tests/quadrature_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
 else
@@ -128,13 +160,9 @@ chpl -o tests/interpolation_tests                                 \
      --warnings                                                   \
      --warn-unstable                                              \
      --detailed-errors                                            \
-     --main-module Interpolation   src/interpolation.chpl         \
-                                   src/polynomials.chpl           \
-                                   src/functions/determinant.chpl \
-                                   src/functions/sorttuple.chpl   \
-                                   src/parameters.chpl            \
-                                   src/testing.chpl               \
-    2>&1 | tee tests/interpolation_build.log
+     --main-module Interpolation                                  \
+     $SRC_FILES                                                   \
+     2>&1 | tee tests/interpolation_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
 else
@@ -153,12 +181,9 @@ chpl -o tests/projection_tests                                    \
      -I $LAPACKE_INCLUDE_DIR                                      \
      -L $LIBGFORTRAN -lgfortran                                   \
      -L $LAPACK_BINARIES -llapacke                                \
-     --main-module Projection      src/projection.chpl            \
-                                   src/quadrature.chpl            \
-                                   src/polynomials.chpl           \
-                                   src/parameters.chpl            \
-                                   src/testing.chpl               \
-    2>&1 | tee tests/projection_build.log
+     --main-module Projection                                     \
+     $SRC_FILES                                                   \
+     2>&1 | tee tests/projection_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
 else
@@ -172,22 +197,9 @@ chpl -o tests/correction_tests                                    \
      --warnings                                                   \
      --warn-unstable                                              \
      --detailed-errors                                            \
-     --main-module Correction      src/correction.chpl            \
-                                   src/interpolation.chpl         \
-                                   src/polynomials.chpl           \
-                                   src/input.chpl                 \
-                                   src/mapping.chpl               \
-                                   src/frmesh.chpl                \
-                                   src/temporal.chpl              \
-                                   src/flux.chpl                  \
-                                   src/mesh.chpl                  \
-                                   src/gmesh.chpl                 \
-                                   src/config.chpl                \
-                                   src/functions/determinant.chpl \
-                                   src/functions/sorttuple.chpl   \
-                                   src/parameters.chpl            \
-                                   src/testing.chpl               \
-    2>&1 | tee tests/correction_build.log
+     --main-module Correction                                     \
+     $SRC_FILES                                                   \
+     2>&1 | tee tests/correction_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
 else
@@ -201,16 +213,9 @@ chpl -o tests/dimensional_tests                                   \
      --warnings                                                   \
      --warn-unstable                                              \
      --detailed-errors                                            \
-     --main-module Dimensional     src/dimensional.chpl           \
-                                   src/flux.chpl                  \
-                                   src/mesh.chpl                  \
-                                   src/gmesh.chpl                 \
-                                   src/input.chpl                 \
-                                   src/functions/determinant.chpl \
-                                   src/functions/sorttuple.chpl   \
-                                   src/parameters.chpl            \
-                                   src/testing.chpl               \
-    2>&1 | tee tests/dimensional_build.log
+     --main-module Dimensional                                    \
+     $SRC_FILES                                                   \
+     2>&1 | tee tests/dimensional_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
 else
@@ -224,20 +229,9 @@ chpl -o tests/gmesh_tests                                         \
      --warnings                                                   \
      --warn-unstable                                              \
      --detailed-errors                                            \
-     --main-module Gmesh           src/gmesh.chpl                 \
-                                   src/mesh.chpl                  \
-                                   src/frmesh.chpl                \
-                                   src/temporal.chpl              \
-                                   src/flux.chpl                  \
-                                   src/mapping.chpl               \
-                                   src/interpolation.chpl         \
-                                   src/polynomials.chpl           \
-                                   src/input.chpl                 \
-                                   src/functions/determinant.chpl \
-                                   src/functions/sorttuple.chpl   \
-                                   src/parameters.chpl            \
-                                   src/testing.chpl               \
-    2>&1 | tee tests/gmesh_build.log
+     --main-module Gmesh                                          \
+     $SRC_FILES                                                   \
+     2>&1 | tee tests/gmesh_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
 else
@@ -251,20 +245,9 @@ chpl -o tests/mesh_tests                                          \
      --warnings                                                   \
      --warn-unstable                                              \
      --detailed-errors                                            \
-     --main-module Mesh            src/mesh.chpl                  \
-                                   src/gmesh.chpl                 \
-                                   src/polynomials.chpl           \
-                                   src/interpolation.chpl         \
-                                   src/mapping.chpl               \
-                                   src/frmesh.chpl                \
-                                   src/temporal.chpl              \
-                                   src/flux.chpl                  \
-                                   src/input.chpl                 \
-                                   src/functions/determinant.chpl \
-                                   src/functions/sorttuple.chpl   \
-                                   src/parameters.chpl            \
-                                   src/testing.chpl               \
-    2>&1 | tee tests/mesh_build.log
+     --main-module Mesh                                           \
+     $SRC_FILES                                                   \
+     2>&1 | tee tests/mesh_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
 else
@@ -283,21 +266,9 @@ chpl -o tests/frmesh_tests                                        \
      -L $BLAS_LIBS -lcblas                                        \
      -I $LAPACKE_INCLUDE_DIR                                      \
      -L $LAPACK_BINARIES -llapacke                                \
-     --main-module FRMesh          src/frmesh.chpl                \
-                                   src/temporal.chpl              \
-                                   src/flux.chpl                  \
-                                   src/interpolation.chpl         \
-                                   src/polynomials.chpl           \
-                                   src/mesh.chpl                  \
-                                   src/gmesh.chpl                 \
-                                   src/mapping.chpl               \
-                                   src/config.chpl                \
-                                   src/input.chpl                 \
-                                   src/functions/determinant.chpl \
-                                   src/functions/sorttuple.chpl   \
-                                   src/parameters.chpl            \
-                                   src/testing.chpl               \
-    2>&1 | tee tests/frmesh_build.log
+     --main-module FRMesh                                         \
+     $SRC_FILES                                                   \
+     2>&1 | tee tests/frmesh_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
 else
@@ -316,19 +287,8 @@ chpl -o tests/mapping_tests                                       \
      -I $LAPACKE_INCLUDE_DIR                                      \
      -L $LIBGFORTRAN -lgfortran                                   \
      -L $LAPACK_BINARIES -llapacke                                \
-     --main-module Mapping         src/mapping.chpl               \
-                                   src/interpolation.chpl         \
-                                   src/polynomials.chpl           \
-                                   src/frmesh.chpl                \
-                                   src/temporal.chpl              \
-                                   src/flux.chpl                  \
-                                   src/mesh.chpl                  \
-                                   src/gmesh.chpl                 \
-                                   src/input.chpl                 \
-                                   src/functions/determinant.chpl \
-                                   src/functions/sorttuple.chpl   \
-                                   src/parameters.chpl            \
-                                   src/testing.chpl               \
+     --main-module Mapping                                        \
+     $SRC_FILES                                                   \
      2>&1 | tee tests/mapping_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
@@ -343,10 +303,9 @@ chpl -o tests/flux_tests                                          \
      --warnings                                                   \
      --warn-unstable                                              \
      --detailed-errors                                            \
-     --main-module Flux src/flux.chpl                             \
-                        src/parameters.chpl                       \
-                        src/testing.chpl                          \
-    2>&1 | tee tests/flux_build.log
+     --main-module Flux                                \
+     $SRC_FILES                                                   \
+     2>&1 | tee tests/flux_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
 else
@@ -365,22 +324,9 @@ chpl -o tests/riemann_tests                                       \
      -L $BLAS_LIBS -lcblas                                        \
      -I $LAPACKE_INCLUDE_DIR                                      \
      -L $LAPACK_BINARIES -llapacke                                \
-     --main-module Riemann         src/riemann.chpl               \
-                                   src/interpolation.chpl         \
-                                   src/polynomials.chpl           \
-                                   src/flux.chpl                  \
-                                   src/input.chpl                 \
-                                   src/frmesh.chpl                \
-                                   src/temporal.chpl              \
-                                   src/flux.chpl                  \
-                                   src/mesh.chpl                  \
-                                   src/gmesh.chpl                 \
-                                   src/mapping.chpl               \
-                                   src/functions/determinant.chpl \
-                                   src/functions/sorttuple.chpl   \
-                                   src/parameters.chpl            \
-                                   src/testing.chpl               \
-    2>&1 | tee tests/riemann_build.log
+     --main-module Riemann                                        \
+     $SRC_FILES                                                   \
+     2>&1 | tee tests/riemann_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
 else
@@ -394,21 +340,9 @@ chpl -o tests/ringleb_tests                                       \
      --warnings                                                   \
      --warn-unstable                                              \
      --detailed-errors                                            \
-     --main-module Ringleb         src/ringleb.chpl               \
-                                   src/interpolation.chpl         \
-                                   src/polynomials.chpl           \
-                                   src/input.chpl                 \
-                                   src/frmesh.chpl                \
-                                   src/temporal.chpl              \
-                                   src/flux.chpl                  \
-                                   src/mesh.chpl                  \
-                                   src/gmesh.chpl                 \
-                                   src/mapping.chpl               \
-                                   src/functions/determinant.chpl \
-                                   src/functions/sorttuple.chpl   \
-                                   src/parameters.chpl            \
-                                   src/testing.chpl               \
-   2>&1 | tee tests/ringleb_build.log
+     --main-module Ringleb                                        \
+     $SRC_FILES                                                   \
+     2>&1 | tee tests/ringleb_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
 else
@@ -422,24 +356,9 @@ chpl -o tests/init_tests                                          \
      --warnings                                                   \
      --warn-unstable                                              \
      --detailed-errors                                            \
-     --main-module Init            src/init.chpl                  \
-                                   src/interpolation.chpl         \
-                                   src/polynomials.chpl           \
-                                   src/ringleb.chpl               \
-                                   src/dimensional.chpl           \
-                                   src/flux.chpl                  \
-                                   src/config.chpl                \
-                                   src/input.chpl                 \
-                                   src/frmesh.chpl                \
-                                   src/temporal.chpl              \
-                                   src/mesh.chpl                  \
-                                   src/gmesh.chpl                 \
-                                   src/mapping.chpl               \
-                                   src/functions/determinant.chpl \
-                                   src/functions/sorttuple.chpl   \
-                                   src/parameters.chpl            \
-                                   src/testing.chpl               \
-    2>&1 | tee tests/init_build.log
+     --main-module Init                                           \
+     $SRC_FILES                                                   \
+     2>&1 | tee tests/init_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
 else
@@ -453,25 +372,9 @@ chpl -o tests/boundary_tests                                      \
      --warnings                                                   \
      --warn-unstable                                              \
      --detailed-errors                                            \
-     --main-module Boundary        src/boundary.chpl              \
-                                   src/interpolation.chpl         \
-                                   src/polynomials.chpl           \
-                                   src/init.chpl                  \
-                                   src/ringleb.chpl               \
-                                   src/dimensional.chpl           \
-                                   src/flux.chpl                  \
-                                   src/frmesh.chpl                \
-                                   src/temporal.chpl              \
-                                   src/mesh.chpl                  \
-                                   src/gmesh.chpl                 \
-                                   src/mapping.chpl               \
-                                   src/config.chpl                \
-                                   src/input.chpl                 \
-                                   src/functions/determinant.chpl \
-                                   src/functions/sorttuple.chpl   \
-                                   src/parameters.chpl            \
-                                   src/testing.chpl               \
-    2>&1 | tee tests/boundary_build.log
+     --main-module Boundary                                       \
+     $SRC_FILES                                                   \
+     2>&1 | tee tests/boundary_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
 else
@@ -490,14 +393,9 @@ chpl -o tests/limiter_tests                                       \
      -L $BLAS_LIBS -lcblas                                        \
      -I $LAPACKE_INCLUDE_DIR                                      \
      -L $LAPACK_BINARIES -llapacke                                \
-     --main-module Limiter         src/limiter.chpl               \
-                                   src/projection.chpl            \
-                                   src/quadrature.chpl            \
-                                   src/polynomials.chpl           \
-                                   src/functions/sorttuple.chpl   \
-                                   src/parameters.chpl            \
-                                   src/testing.chpl               \
-    2>&1 | tee tests/limiter_build.log
+     --main-module Limiter                                        \
+     $SRC_FILES                                                   \
+     2>&1 | tee tests/limiter_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
 else
@@ -511,9 +409,9 @@ chpl -o tests/fr_tests                                            \
      --warnings                                                   \
      --warn-unstable                                              \
      --detailed-errors                                            \
-     --main-module FR              src/fr.chpl                    \
-                                   src/testing.chpl               \
-    2>&1 | tee tests/fr_build.log
+     --main-module FR                                             \
+     $SRC_FILES                                                   \
+     2>&1 | tee tests/fr_build.log
 if [ ${PIPESTATUS[0]} -eq 0 ]; then
   echo -e $MSG_DONE
 else
