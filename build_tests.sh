@@ -117,6 +117,27 @@ SRC_FILES="                          \
     src/testing.chpl                 "
 
 ##################################################
+###   Configure Build Flags                    ###
+##################################################
+
+# Compiler flags for each locale mode
+FLAG_SL="--local"
+FLAG_ML="--no-local"
+
+# Compiler flags for each build type
+FLAG_WRN="--warnings --warn-unstable --detailed-errors"
+FLAG_DBG="--warnings --detailed-errors"
+FLAG_OPT="--fast"
+
+
+
+# Always use single locale mode for tests
+LOC_FLAG=$FLAG_SL
+
+# Always use debug flags for tests
+BLD_FLAG=$FLAG_DBG
+
+##################################################
 ###   Build Tests                              ###
 ##################################################
 
@@ -124,10 +145,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Polynomials Tests:"
-chpl -o tests/polynomials_tests                                   \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/polynomials_tests                                   \
      --main-module Polynomials                                    \
      $SRC_FILES                                                   \
      2>&1 | tee tests/polynomials_build.log
@@ -140,10 +159,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Quadrature Tests:"
-chpl -o tests/quadrature_tests                                    \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/quadrature_tests                                    \
      --main-module Quadrature                                     \
      $SRC_FILES                                                   \
      2>&1 | tee tests/quadrature_build.log
@@ -156,10 +173,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Interpolation Tests:"
-chpl -o tests/interpolation_tests                                 \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/interpolation_tests                                 \
      --main-module Interpolation                                  \
      $SRC_FILES                                                   \
      2>&1 | tee tests/interpolation_build.log
@@ -172,10 +187,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Projection Tests:"
-chpl -o tests/projection_tests                                    \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/projection_tests                                    \
      -I $CBLAS_DIR                                                \
      -L $BLAS_LIBS -lcblas                                        \
      -I $LAPACKE_INCLUDE_DIR                                      \
@@ -193,10 +206,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Correction Tests:"
-chpl -o tests/correction_tests                                    \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/correction_tests                                    \
      --main-module Correction                                     \
      $SRC_FILES                                                   \
      2>&1 | tee tests/correction_build.log
@@ -209,10 +220,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Dimensional Tests:"
-chpl -o tests/dimensional_tests                                   \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/dimensional_tests                                   \
      --main-module Dimensional                                    \
      $SRC_FILES                                                   \
      2>&1 | tee tests/dimensional_build.log
@@ -225,10 +234,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Gmesh Tests:"
-chpl -o tests/gmesh_tests                                         \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/gmesh_tests                                         \
      --main-module Gmesh                                          \
      $SRC_FILES                                                   \
      2>&1 | tee tests/gmesh_build.log
@@ -241,10 +248,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Mesh Tests:"
-chpl -o tests/mesh_tests                                          \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/mesh_tests                                          \
      --main-module Mesh                                           \
      $SRC_FILES                                                   \
      2>&1 | tee tests/mesh_build.log
@@ -257,10 +262,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building FRMesh Tests:"
-chpl -o tests/frmesh_tests                                        \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/frmesh_tests                                        \
      -L $LIBGFORTRAN -lgfortran                                   \
      -I $CBLAS_DIR                                                \
      -L $BLAS_LIBS -lcblas                                        \
@@ -278,10 +281,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Mapping Tests:"
-chpl -o tests/mapping_tests                                       \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/mapping_tests                                       \
      -I $CBLAS_DIR                                                \
      -L $BLAS_LIBS -lcblas                                        \
      -I $LAPACKE_INCLUDE_DIR                                      \
@@ -299,10 +300,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Flux Tests:"
-chpl -o tests/flux_tests                                          \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/flux_tests                                          \
      --main-module Flux                                \
      $SRC_FILES                                                   \
      2>&1 | tee tests/flux_build.log
@@ -315,10 +314,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Riemann Tests:"
-chpl -o tests/riemann_tests                                       \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/riemann_tests                                       \
      -L $LIBGFORTRAN -lgfortran                                   \
      -I $CBLAS_DIR                                                \
      -L $BLAS_LIBS -lcblas                                        \
@@ -336,10 +333,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo "Building Ringleb Tests:"
-chpl -o tests/ringleb_tests                                       \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/ringleb_tests                                       \
      --main-module Ringleb                                        \
      $SRC_FILES                                                   \
      2>&1 | tee tests/ringleb_build.log
@@ -352,10 +347,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Init Tests:"
-chpl -o tests/init_tests                                          \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/init_tests                                          \
      --main-module Init                                           \
      $SRC_FILES                                                   \
      2>&1 | tee tests/init_build.log
@@ -368,10 +361,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Boundary Tests:"
-chpl -o tests/boundary_tests                                      \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/boundary_tests                                      \
      --main-module Boundary                                       \
      $SRC_FILES                                                   \
      2>&1 | tee tests/boundary_build.log
@@ -384,10 +375,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Limiter Tests:"
-chpl -o tests/limiter_tests                                       \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/limiter_tests                                       \
      -L $LIBGFORTRAN -lgfortran                                   \
      -I $CBLAS_DIR                                                \
      -L $BLAS_LIBS -lcblas                                        \
@@ -405,10 +394,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building FR Tests:"
-chpl -o tests/fr_tests                                            \
-     --warnings                                                   \
-     --warn-unstable                                              \
-     --detailed-errors                                            \
+chpl $LOC_FLAG $BLD_FLAG                                          \
+     -o tests/fr_tests                                            \
      --main-module FR                                             \
      $SRC_FILES                                                   \
      2>&1 | tee tests/fr_build.log
