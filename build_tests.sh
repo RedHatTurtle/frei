@@ -129,13 +129,20 @@ FLAG_WRN="--warnings --warn-unstable --detailed-errors"
 FLAG_DBG="--warnings --detailed-errors"
 FLAG_OPT="--fast"
 
+# Lapack Flags
+FLAG_NOBLAS="--set blasImpl=off --set lapackImpl=off"
+FLAG_LAPACK="-lcblas -llapacke"
+
+#     -I $CBLAS_DIR                                                \
+#     -I $LAPACKE_INCLUDE_DIR                                      \
+#     -L $BLAS_LIBS -lcblas                                        \
+#     -L $LAPACK_BINARIES -llapacke                                \
 
 
-# Always use single locale mode for tests
-LOC_FLAG=$FLAG_SL
 
-# Always use debug flags for tests
-BLD_FLAG=$FLAG_DBG
+LOC_FLAG=$FLAG_SL  # Always use single locale mode for tests
+BLD_FLAG=$FLAG_DBG # Always use debug flags for tests
+LIB_BLAS=$FLAG_NOBLAS
 
 ##################################################
 ###   Build Tests                              ###
@@ -145,7 +152,7 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Polynomials Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/polynomials_tests                                   \
      --main-module Polynomials                                    \
      $SRC_FILES                                                   \
@@ -159,7 +166,7 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Quadrature Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/quadrature_tests                                    \
      --main-module Quadrature                                     \
      $SRC_FILES                                                   \
@@ -173,7 +180,7 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Interpolation Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/interpolation_tests                                 \
      --main-module Interpolation                                  \
      $SRC_FILES                                                   \
@@ -187,13 +194,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Projection Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/projection_tests                                    \
-     -I $CBLAS_DIR                                                \
-     -L $BLAS_LIBS -lcblas                                        \
-     -I $LAPACKE_INCLUDE_DIR                                      \
-     -L $LIBGFORTRAN -lgfortran                                   \
-     -L $LAPACK_BINARIES -llapacke                                \
      --main-module Projection                                     \
      $SRC_FILES                                                   \
      2>&1 | tee tests/projection_build.log
@@ -206,7 +208,7 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Correction Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/correction_tests                                    \
      --main-module Correction                                     \
      $SRC_FILES                                                   \
@@ -220,7 +222,7 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Dimensional Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/dimensional_tests                                   \
      --main-module Dimensional                                    \
      $SRC_FILES                                                   \
@@ -234,7 +236,7 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Gmesh Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/gmesh_tests                                         \
      --main-module Gmesh                                          \
      $SRC_FILES                                                   \
@@ -248,7 +250,7 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Mesh Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/mesh_tests                                          \
      --main-module Mesh                                           \
      $SRC_FILES                                                   \
@@ -262,13 +264,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building FRMesh Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/frmesh_tests                                        \
-     -L $LIBGFORTRAN -lgfortran                                   \
-     -I $CBLAS_DIR                                                \
-     -L $BLAS_LIBS -lcblas                                        \
-     -I $LAPACKE_INCLUDE_DIR                                      \
-     -L $LAPACK_BINARIES -llapacke                                \
      --main-module FRMesh                                         \
      $SRC_FILES                                                   \
      2>&1 | tee tests/frmesh_build.log
@@ -281,13 +278,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Mapping Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/mapping_tests                                       \
-     -I $CBLAS_DIR                                                \
-     -L $BLAS_LIBS -lcblas                                        \
-     -I $LAPACKE_INCLUDE_DIR                                      \
-     -L $LIBGFORTRAN -lgfortran                                   \
-     -L $LAPACK_BINARIES -llapacke                                \
      --main-module Mapping                                        \
      $SRC_FILES                                                   \
      2>&1 | tee tests/mapping_build.log
@@ -300,7 +292,7 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Flux Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/flux_tests                                          \
      --main-module Flux                                \
      $SRC_FILES                                                   \
@@ -314,13 +306,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Riemann Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/riemann_tests                                       \
-     -L $LIBGFORTRAN -lgfortran                                   \
-     -I $CBLAS_DIR                                                \
-     -L $BLAS_LIBS -lcblas                                        \
-     -I $LAPACKE_INCLUDE_DIR                                      \
-     -L $LAPACK_BINARIES -llapacke                                \
      --main-module Riemann                                        \
      $SRC_FILES                                                   \
      2>&1 | tee tests/riemann_build.log
@@ -333,7 +320,7 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo "Building Ringleb Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/ringleb_tests                                       \
      --main-module Ringleb                                        \
      $SRC_FILES                                                   \
@@ -347,7 +334,7 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Init Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/init_tests                                          \
      --main-module Init                                           \
      $SRC_FILES                                                   \
@@ -361,7 +348,7 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Boundary Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/boundary_tests                                      \
      --main-module Boundary                                       \
      $SRC_FILES                                                   \
@@ -375,13 +362,8 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building Limiter Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/limiter_tests                                       \
-     -L $LIBGFORTRAN -lgfortran                                   \
-     -I $CBLAS_DIR                                                \
-     -L $BLAS_LIBS -lcblas                                        \
-     -I $LAPACKE_INCLUDE_DIR                                      \
-     -L $LAPACK_BINARIES -llapacke                                \
      --main-module Limiter                                        \
      $SRC_FILES                                                   \
      2>&1 | tee tests/limiter_build.log
@@ -394,7 +376,7 @@ echo
 echo "------------------------------------------------------------"
 echo
 echo -e "Building FR Tests:"
-chpl $LOC_FLAG $BLD_FLAG                                          \
+chpl $LOC_FLAG $BLD_FLAG $LIB_BLAS                                \
      -o tests/fr_tests                                            \
      --main-module FR                                             \
      $SRC_FILES                                                   \
