@@ -3,7 +3,6 @@ module InterpBench
   use Time;
   use Random;
   use LinearAlgebra;
-  param TIMEUNIT = TimeUnits.milliseconds;
 
   // Input variables
   config var nDOF  : int = 131072;
@@ -38,7 +37,7 @@ module InterpBench
     if modeAuto
     {
       writeln("Running on automatic mode:");
-      var outputTimer : Timer;
+      var outputTimer : stopwatch;
       outputTimer.start();
 
       while modeAuto
@@ -80,7 +79,7 @@ module InterpBench
         writef("  - Test %2i | %8i cells | %2i degree | %{ 9.3er} ms tot | %{ 9.3er} ms init | %{ 9.3er} ms comp\n",
             minTimeTest(1), cellCnt, minTimeTest(0), testTime, initTime, compTime);
 
-        if outputTimer.elapsed(TimeUnits.seconds) > 60
+        if outputTimer.elapsed > 60
         {
           dump_stats(sum1=sum1, sum2=sum2, cnt=cnt);
           outputTimer.clear();
@@ -374,7 +373,7 @@ module InterpBench
   // Loops: vfs,  F[v,f] += S[v,s]*M[f,s]
  proc manual_dense_0(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   {
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -391,7 +390,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for varIdx in 1..nDims+2 do
@@ -403,7 +402,7 @@ module InterpBench
               for spIdx in 1..cellSPcnt do
                 varFP[varIdx, (cellIdx-1)*cellFPcnt+fpIdx] += varSP[varIdx, spFirst+spIdx] * sp2fp[fpIdx, spIdx];
         }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
@@ -411,7 +410,7 @@ module InterpBench
   // Loops: vfs,  F[v,f] += S[v,s]*M[f,s]
   proc manual_dense_2(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   {
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -428,7 +427,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for cellIdx in 1..nCells
@@ -440,7 +439,7 @@ module InterpBench
             for spIdx in 1..cellSPcnt do
               varFP[varIdx, (cellIdx-1)*cellFPcnt+fpIdx] += varSP[varIdx, spFirst+spIdx]*sp2fp[fpIdx, spIdx];
       }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
@@ -448,7 +447,7 @@ module InterpBench
   // Loops: vfs,  F[f,v] += S[v,s]*M[f,s]
   proc manual_dense_6(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   {
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -465,7 +464,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for cellIdx in 1..nCells
@@ -477,7 +476,7 @@ module InterpBench
             for spIdx in 1..cellSPcnt do
               varFP[(cellIdx-1)*cellFPcnt+fpIdx, varIdx] += varSP[varIdx, spFirst+spIdx]*sp2fp[fpIdx, spIdx];
       }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
@@ -485,7 +484,7 @@ module InterpBench
   // Loops: fvs,  F[f,v] += S[v,s]*M[f,s]
   proc manual_dense_5(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   {
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -502,7 +501,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for cellIdx in 1..nCells
@@ -514,7 +513,7 @@ module InterpBench
             for spIdx in 1..cellSPcnt do
               varFP[(cellIdx-1)*cellFPcnt+fpIdx, varIdx] += varSP[varIdx, spFirst+spIdx]*sp2fp[fpIdx, spIdx];
       }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
@@ -522,7 +521,7 @@ module InterpBench
   // Loops: fvs,  F[v,f] += S[v,s]*M[f,s]
   proc manual_dense_1(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   {
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -539,7 +538,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for cellIdx in 1..nCells
@@ -551,7 +550,7 @@ module InterpBench
             for spIdx in 1..cellSPcnt do
               varFP[varIdx, (cellIdx-1)*cellFPcnt+fpIdx] += varSP[varIdx, spFirst+spIdx]*sp2fp[fpIdx, spIdx];
       }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
@@ -559,7 +558,7 @@ module InterpBench
   // Loops: vfs,  F[v,f] += S[s,v]*M[f,s]
   proc manual_dense_4(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   {
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -576,7 +575,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for cellIdx in 1..nCells
@@ -588,7 +587,7 @@ module InterpBench
             for spIdx in 1..cellSPcnt do
               varFP[varIdx, (cellIdx-1)*cellFPcnt+fpIdx] += varSP[spFirst+spIdx, varIdx]*sp2fp[fpIdx, spIdx];
       }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
@@ -598,7 +597,7 @@ module InterpBench
   {
     //  FP[f,v] = SP[s,v] * M[f,s]
     //  Loop: fvs
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -615,7 +614,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for cellIdx in 1..nCells
@@ -627,7 +626,7 @@ module InterpBench
             for spIdx in 1..cellSPcnt do
               varFP[(cellIdx-1)*cellFPcnt+fpIdx, varIdx] += varSP[spFirst+spIdx, varIdx]*sp2fp[fpIdx, spIdx];
       }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
@@ -635,7 +634,7 @@ module InterpBench
   // Loops: fvs,  F[f,v] += S[s,v]*M[f,s]
   proc manual_dense_7(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   {
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -652,7 +651,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for cellIdx in 1..nCells
@@ -664,7 +663,7 @@ module InterpBench
             for spIdx in 1..cellSPcnt do
               varFP[(cellIdx-1)*cellFPcnt+fpIdx, varIdx] += varSP[spFirst+spIdx, varIdx]*sp2fp[fpIdx, spIdx];
       }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
@@ -672,7 +671,7 @@ module InterpBench
   // Loops: fvs,  F[v,f] += S[s,v]*M[f,s]
   proc manual_dense_3(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   {
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -689,7 +688,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for cellIdx in 1..nCells
@@ -701,7 +700,7 @@ module InterpBench
             for spIdx in 1..cellSPcnt do
               varFP[varIdx, (cellIdx-1)*cellFPcnt+fpIdx] += varSP[spFirst+spIdx, varIdx]*sp2fp[fpIdx, spIdx];
       }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
@@ -712,7 +711,7 @@ module InterpBench
 
   proc LinAlgDot_dense_1(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   {
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -729,7 +728,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for cellIdx in 1..nCells
@@ -740,14 +739,14 @@ module InterpBench
         for fpIdx in 1..cellFPcnt do
           varFP[.., (cellIdx-1)*cellFPcnt+fpIdx] = dot(varSP[.., spFirst..spLast], sp2fp[fpIdx, ..]);
       }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
 
   proc LinAlgDot_dense_3(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   {
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -764,7 +763,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for cellIdx in 1..nCells
@@ -775,14 +774,14 @@ module InterpBench
         for fpIdx in 1..cellFPcnt do
           varFP[.., (cellIdx-1)*cellFPcnt+fpIdx] = dot(sp2fp[fpIdx, ..], varSP[spFirst..spLast, ..]);
       }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
 
   proc LinAlgDot_dense_5(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   {
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -799,7 +798,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for cellIdx in 1..nCells
@@ -810,14 +809,14 @@ module InterpBench
         for fpIdx in 1..cellFPcnt do
           varFP[(cellIdx-1)*cellFPcnt+fpIdx, ..] = dot(varSP[.., spFirst..spLast], sp2fp[fpIdx, ..]);
       }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
 
   proc LinAlgDot_dense_7(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   {
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -834,7 +833,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for cellIdx in 1..nCells
@@ -845,7 +844,7 @@ module InterpBench
         for fpIdx in 1..cellFPcnt do
           varFP[(cellIdx-1)*cellFPcnt+fpIdx, ..] = dot(sp2fp[fpIdx, ..], varSP[spFirst..spLast, ..]);
       }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
@@ -854,7 +853,7 @@ module InterpBench
 
   proc LinAlgDot_dense_2(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   {
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -871,7 +870,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for cellIdx in 1..nCells
@@ -885,14 +884,14 @@ module InterpBench
         for varIdx in 1..nDims+2 do
           varFP[varIdx, fpFirst..fpLast] = dot(sp2fp, varSP[varIdx, spFirst..spLast]);
       }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
 
   proc LinAlgDot_dense_4(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   {
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -909,7 +908,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for cellIdx in 1..nCells
@@ -923,14 +922,14 @@ module InterpBench
         for varIdx in 1..nDims+2 do
           varFP[varIdx, fpFirst..fpLast] = dot(sp2fp, varSP[spFirst..spLast, varIdx]);
       }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
 
   proc LinAlgDot_dense_6(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   {
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -947,7 +946,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for cellIdx in 1..nCells
@@ -961,14 +960,14 @@ module InterpBench
         for varIdx in 1..nDims+2 do
           varFP[fpFirst..fpLast, varIdx] = dot(sp2fp, varSP[varIdx, spFirst..spLast]);
       }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
 
   proc LinAlgDot_dense_8(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   {
-    var interpTimer : Timer;
+    var interpTimer : stopwatch;
     interpTimer.start();
 
     // Hard coded for quadrilaterals
@@ -985,7 +984,7 @@ module InterpBench
     fillRandom(varSP, seed);
     fillRandom(varFP, seed);
 
-    var initTime : real = interpTimer.elapsed(TIMEUNIT);
+    var initTime : real = interpTimer.elapsed*1_000;;
     // Do lots of dot products
     for iteration in 1..nIters do
       for cellIdx in 1..nCells
@@ -999,14 +998,14 @@ module InterpBench
         for varIdx in 1..nDims+2 do
           varFP[fpFirst..fpLast, varIdx] = dot(sp2fp, varSP[spFirst..spLast, varIdx]);
       }
-    var testTime : real = interpTimer.elapsed(TIMEUNIT);
+    var testTime : real = interpTimer.elapsed*1_000;;
 
     return (testTime, initTime, testTime-initTime);
   }
 
   //proc LinAlgDot_dense_9(nDims, nIters, nCells, interpDegree, seed) : (3*real)
   //{
-  //  var interpTimer : Timer;
+  //  var interpTimer : stopwatch;
   //  interpTimer.start();
 
   //  // Hard coded for quadrilaterals
@@ -1023,7 +1022,7 @@ module InterpBench
   //  fillRandom(varSP, seed);
   //  fillRandom(varFP, seed);
 
-  //  var initTime : real = interpTimer.elapsed(TIMEUNIT);
+  //  var initTime : real = interpTimer.elapsed*1_000;;
   //  // Do lots of dot products
   //  for iteration in 1..nIters do
   //    for cellIdx in 1..nCells
@@ -1037,7 +1036,7 @@ module InterpBench
   //      for fpIdx in 1..cellFPcnt do
   //        varFP[(cellIdx-1)*cellFPcnt+fpIdx, ..] = dot(sp2fp[, ..], varSP[spFirst..spLast, ..]);
   //    }
-  //  var testTime : real = interpTimer.elapsed(TIMEUNIT);
+  //  var testTime : real = interpTimer.elapsed*1_000;;
 
   //  return (testTime, initTime, testTime-initTime);
   //}
