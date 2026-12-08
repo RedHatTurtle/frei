@@ -174,7 +174,7 @@ module Limiter
     init_polyProj(minDegree, maxDegree, cellTopos);
     init_quadratureWeights(minDegree, maxDegree, cellTopos);
 
-    var randStreamSeeded = new RandomStream(real, RANDOM_SEED);
+    var randStreamSeeded = new randomStream(real, RANDOM_SEED);
 
     // Line Mode
     writeln();

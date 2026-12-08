@@ -315,8 +315,8 @@ module Projection
     use Polynomials;
     use LinearAlgebra;
 
-    var randStream = new RandomStream(real);
-    var randStreamSeeded = new RandomStream(real, RANDOM_SEED);
+    var randStream = new randomStream(real);
+    var randStreamSeeded = new randomStream(real, RANDOM_SEED);
 
     var minPolyDegree : int = 0;
     var maxPolyDegree : int = 9;
@@ -353,7 +353,7 @@ module Projection
 
       // Generate random polynomial in modal form
       var modalPoly : [0..polyDegree] real;
-      randStreamSeeded.fillRandom(modalPoly);
+      randStreamSeeded.fill(modalPoly);
 
       // Calculate nodal values in several points for each component of the basis
       var nodalBasis : [1..nodeCnt, 0..polyDegree] real;
@@ -422,7 +422,7 @@ module Projection
 
       // Generate random polynomial in modal form
       var modalPoly : [0..(polyDegree+1)**2-1] real;
-      randStreamSeeded.fillRandom(modalPoly);
+      randStreamSeeded.fill(modalPoly);
 
       // Calculate nodal values in several points for each component of the basis
       var nodalBasis : [1..nodeCnt, 0..modeCnt-1] real;

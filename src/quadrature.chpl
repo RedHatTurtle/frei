@@ -240,8 +240,8 @@ module Quadrature
     use Polynomials;
     use LinearAlgebra;
 
-    var randStream = new RandomStream(real);
-    var randStreamSeeded = new RandomStream(real, RANDOM_SEED);
+    var randStream = new randomStream(real);
+    var randStreamSeeded = new randomStream(real, RANDOM_SEED);
 
     var minQuadratureDegree : int = 0;
     var maxQuadratureDegree : int = 5;
@@ -269,7 +269,7 @@ module Quadrature
     {
       // Generate random polynomial coefficients
       var xTestPolyCoef : [0..maxQuadratureDegree] real;
-      randStreamSeeded.fillRandom(xTestPolyCoef);
+      randStreamSeeded.fill(xTestPolyCoef);
       writef("f(x) =");
       for i in 0.. maxQuadratureDegree do
         writef(" %+.4dr*x^%i", +xTestPolyCoef[i], i);
@@ -380,7 +380,7 @@ module Quadrature
     {
       // Generate random polynomial coefficients
       var xyTestPolyCoef : [0..maxQuadratureDegree, 0..maxQuadratureDegree] real;
-      randStreamSeeded.fillRandom(xyTestPolyCoef);
+      randStreamSeeded.fill(xyTestPolyCoef);
       writef("f(x,y) =");
       for i in 0..maxQuadratureDegree
       {

@@ -40,7 +40,7 @@ module Gmesh
       use Parameters.ParamGmesh;
       import Sort.sort;
 
-      var randStreamSeeded = new RandomStream(real, RANDOM_SEED);
+      var randStreamSeeded = new randomStream(real, RANDOM_SEED);
 
       // Allocate mesh elements
       this.nodes_d = {1..nCells+1, 1..3};
@@ -55,7 +55,7 @@ module Gmesh
       // Get random values from xMin to xMax
       x[1] = 0;
       x[2] = 1;
-      randStreamSeeded.fillRandom(x[3..]);
+      randStreamSeeded.fill(x[3..]);
       x = x*(xMax-xMin) + xMin;
 
       // Sort nodes to build elements and generate a random permutation
@@ -478,7 +478,7 @@ module Gmesh
       use Parameters.ParamGmesh;
       import Sort.sort;
 
-      var randStreamSeeded = new RandomStream(real, RANDOM_SEED);
+      var randStreamSeeded = new randomStream(real, RANDOM_SEED);
       var x = this.nodes[..,1];
       var cells : [1..this.nElements-2, 1..2] int;
       var nodePermutation : [1..this.nNodes] int;
@@ -487,7 +487,7 @@ module Gmesh
       // Get random values from xMin to xMax
       x[1] = 0;
       x[2] = 1;
-      randStreamSeeded.fillRandom(x[3..]);
+      randStreamSeeded.fill(x[3..]);
       x = x*(xMax-xMin) + xMin;
 
       // Sort nodes to build elements and generate a random permutation

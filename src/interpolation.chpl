@@ -520,8 +520,8 @@ module Interpolation
     import Math.halfPi;
     import Math.cos;
 
-    var randStream = new RandomStream(real);
-    var randStreamSeeded = new RandomStream(real, RANDOM_SEED);
+    var randStream = new randomStream(real);
+    var randStreamSeeded = new randomStream(real, RANDOM_SEED);
 
     var interpolation : real;
     var interpDeriv   : real;
@@ -546,8 +546,8 @@ module Interpolation
     // Get random interpolation targets [-1.0, 1.0] and random polynomials
     x[0] = 0;
     x[9] = 1;
-    randStreamSeeded.fillRandom(x[1..8]);
-    randStreamSeeded.fillRandom(coef);
+    randStreamSeeded.fill(x[1..8]);
+    randStreamSeeded.fill(coef);
     x = 2.0*x-1.0;
     coef = 2.0*coef -1.0;
     writeln("Interpolation Targets   = ", x);
@@ -662,7 +662,7 @@ module Interpolation
 
       // Generate random polynomial of degree interpOrder
       var coef : [0..interpOrder] real;
-      randStreamSeeded.fillRandom(coef);
+      randStreamSeeded.fill(coef);
       coef = 2.0*coef -1.0;
 
       // Function evaluated at interpolation abscissa
@@ -702,7 +702,7 @@ module Interpolation
 
       // Generate random polynomial of degree interpOrder
       var coef : [0..interpOrder] real;
-      randStreamSeeded.fillRandom(coef);
+      randStreamSeeded.fill(coef);
       coef = 2.0*coef -1.0;
 
       // Function evaluated at interpolation abscissa
