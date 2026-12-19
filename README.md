@@ -251,6 +251,7 @@ It seems like a good rule of thumb to try to use 4 letter abbreviations.
 - `var_int` : Variable in the **interior FP** (host cell)
 - `var_ext` : Variable in the **exterior FP** (ghost cell)
 - `var_ref` : Variable prescribed for the boundary condition
+- `var_inf` : Free stream variable
 - `var0`    : Total var. Ex: Total Pressure `p0`, Total Temperature `t0`
 
 ### Flight Mechanics

@@ -101,6 +101,9 @@ module Mesh
             this.cellList[this.nCells].nodes    = gmesh.elements[element].nodes;
             this.cellList[this.nCells].elemType = elem_type_gmsh2mesh(gmesh.elements[element].elemType);
             this.cellList[this.nCells].family   = elemFamlIdx;
+            // Fill up the family properties
+            this.famlList[elemFamlIdx].nCells += 1;
+            this.famlList[elemFamlIdx].nNodes
           }
           when bocoDim
           {
@@ -113,6 +116,8 @@ module Mesh
             this.bocoList[this.nBocos].nodes    = gmesh.elements[element].nodes;
             this.bocoList[this.nBocos].elemType = elem_type_gmsh2mesh(gmesh.elements[element].elemType);
             this.bocoList[this.nBocos].family   = elemFamlIdx;
+            // Fill up the family properties
+            this.famlList[elemFamlIdx].nNodes += 1;
           }
           otherwise do
           {
@@ -393,6 +398,7 @@ module Mesh
         // Check the input file for the corresponding family
         for inputFaml in inputFamlList
         {
+          // Both name and dimension must match
           if meshFaml.name == inputFaml.name && meshFaml.nDim == inputFaml.nDim
           {
             meshFaml.name           = inputFaml.name;

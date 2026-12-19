@@ -68,6 +68,12 @@ module Input
   var tempRef : real =    288.15;    // Reference temperature for non-dimensionalization
   var presRef : real = 101325.0;     // Reference pressure for non-dimensionalization
 
+  //parInf
+  var densInf : real = ;
+  var velmInf : real = ;
+  var presInf : real = ;
+  var tempInf : real = ;
+
   //parFamilies
   var nFaml : int = 0;
   var famlList_d : domain(1);

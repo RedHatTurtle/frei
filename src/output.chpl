@@ -221,6 +221,7 @@ module Output
       try! stderr.writeln("Unknown Error creating/opening output file.");
     }
 
+    // Write the output file content
     try {
       var outputWriter = outputFile.writer();
 
@@ -279,17 +280,130 @@ module Output
       //                     Zone 2 = Airfoil
       //                     Zone 3 = Mesh Interior / Flow
 
-      // Finite Element Zone Record (Mesh Interior / Flow)
+      // Iterate through all mesh families writing them in Tecplot's Finite Element Zone Record format
+      for famlIdx in frMesh.famlList.domain
       {
+        // Before writing the zone we need to calculate the average solution at edge nodes (3D zone only) and vertices
+        // and also count the number of cells and points to be written in this zone
+        {
+          var vertCnt : int = 0;
+          var edgeCnt : int = 0;
+
+          // Map nodeIdx to vertIdx
+          var nodeVertMap_d : domain(int); 
+          var nodeVertMap   : [nodeVertMap_d] int;
+
+          // Number of cells sharing a given vertex
+          var vertCellCnt_d : domain(rank=1, idxType=int);
+          var vertCellCnt   : [vertCellCnt_d] int = 0;
+
+          // Average solution at a vertex
+          var solVert_d : domain(rank=2, idxType=int);
+          var solVert   : [solVert_d] real = 0.0;        for cellIdx in frMesh.cellList.domain
+
+          for cellIdx in frMesh.cellList.domain
+          {
+            ref thisCell = frMesh.cellList[cellIdx];
+
+            // Check if this cell belongs to this zone's family
+            if thisCell.family == famlIdx
+            {
+              // Loop through the first nodes of the cell, which are always it's vertices
+              for cellNodeIdx in 1..elem_vertices(thisCell.elemTopo())
+              {
+                // Get the global index of this node
+                var nodeIdx : int = thisCell.nodes[cellNodeIdx];
+                var vertIdx : int;
+
+                // Check if this node is already mapped to a vertex
+                if nodeVertMap.domain.contains(nodeIdx)
+                { // This vertex is indexed already, get that index
+                  vertIdx = nodeVertMap[nodeIdx];
+                }
+                else
+                { // This is a new vertex
+                  // Update vertex count
+                  vertCnt += 1;
+
+                  // Index this vertex and map it
+                  vertIdx = vertCnt;
+                  nodeVertMap_d.add(nodeIdx);
+                  nodeVertMap[nodeIdx] = vertIdx;
+
+                  // Resize arrays for the new vertex
+                  vertCellCnt_d = {1..vertCnt};
+                  solVert_d     = {1..vertCnt, 1..frMesh.nVars};
+                }
+
+                // Interpolate the conserved variables from the SPs to the node
+                solVert[vertIdx, ..] += dot(frMesh.solSP[.., frMesh.cellSPidx[cellIdx, 1].. #frMesh.cellSPidx[cellIdx, 2]],
+                                            sp2nodeInterp[(thisCell.elemTopo(), frMesh.solOrder)]!.coefs[cellNodeIdx, ..]);
+
+                // And count one more contribution to the average solution at this node
+                vertCellCnt[vertIdx] += 1;
+              }
+            }
+          }
+
+          for bocoIdx in frMesh.bocoList.domain
+          {
+            ref thisBoco = frMesh.bocoList[bocoIdx];
+
+            // Check if this boco belongs to this zone's family
+            if thisBoco.family == famlIdx
+            {
+              ref thisFace = frMesh.faceList[thisBoco.face];
+
+              // Loop through the first nodes of the boco, which are always it's vertices
+              for bocoNodeIdx in 1..elem_vertices(thisBoco.elemTopo())
+              {
+                // Get the global index of this node
+                var nodeIdx : int = thisBoco.nodes[cellNodeIdx];
+                var vertIdx : int;
+
+                // Check if this node is already mapped to a vertex
+                if nodeVertMap.domain.contains(nodeIdx)
+                { // This vertex is indexed already, get that index
+                  vertIdx = nodeVertMap[nodeIdx];
+                }
+                else
+                { // This is a new vertex
+                  // Update vertex count
+                  vertCnt += 1;
+
+                  // Index this vertex and map it
+                  vertIdx = vertCnt;
+                  nodeVertMap_d.add(nodeIdx);
+                  nodeVertMap[nodeIdx] = vertIdx;
+
+                  // Resize arrays for the new vertex
+                  vertCellCnt_d = {1..vertCnt};
+                  solVert_d     = {1..vertCnt, 1..frMesh.nVars};
+                }
+
+                // Interpolate the conserved variables from the SPs to the node
+                solVert[vertIdx, ..] += dot(frMesh.solSP[.., frMesh.cellSPidx[bocoIdx, 1].. #frMesh.cellSPidx[bocoIdx, 2]],
+                                            sp2nodeInterp[(thisCell.elemTopo(), frMesh.solOrder)]!.coefs[cellNodeIdx, ..]);
+
+                // And count one more contribution to the average solution at this node
+                vertCellCnt[vertIdx] += 1;
+              }
+            }
+          }
+
+          var pointCnt : int = spCnt + fpCnt + epCnt + vertCnt;
+        }
+        
+
         // Control Line to start a zone section
         outputWriter.writef("ZONE\n");
 
         // Define basic zone data
         var spCnt : int = frMesh.xyzSP.domain.dim(0).high;
         var fpCnt : int = frMesh.xyzFP.domain.dim(0).high;
-        var elemCnt : int = frMesh.cellList.domain.dim(0).high*(frMesh.solOrder+2)**2;
         var realFormat : string = "  %{ 14.7er}";
 
+<<<<<<< Updated upstream
         // Interpolate solution from internal SPs to the face FPs
         forall cellIdx in frMesh.cellList.domain
         {
@@ -347,18 +461,73 @@ module Output
         }
         var pointCnt : int = spCnt + fpCnt + vertCnt;
 
+||||||| Stash base
+        // Calculate the average solution on the vertices and index them
+        var vertCnt : int = 0; // Count how many of the nodes are vertices
+        var nodeCellCnt : [frMesh.nodeList.domain] int = 0;
+        var nodeVertMap : [frMesh.nodeList.domain] int = 0;
+        var solNode : [frMesh.nodeList.domain.dim(0), 1..frMesh.nVars] real = 0.0;
+        for cellIdx in frMesh.cellList.domain
+        {
+          ref thisCell = frMesh.cellList[cellIdx];
+
+          // Loop through the first nodes of the cell, which are always it's vertices
+          for cellNodeIdx in 1..elem_vertices(thisCell.elemTopo())
+          {
+            var meshNodeIdx : int = thisCell.nodes[cellNodeIdx];
+
+            nodeCellCnt[meshNodeIdx] += 1;
+
+            // If this is the first time we loop though this vertex then index it
+            if nodeCellCnt[meshNodeIdx] == 1
+            {
+              vertCnt += 1;
+              nodeVertMap[meshNodeIdx] = vertCnt;
+            }
+
+            solNode[meshNodeIdx, ..] += dot(frMesh.solSP[.., frMesh.cellSPidx[cellIdx, 1].. #frMesh.cellSPidx[cellIdx, 2]],
+                                            sp2nodeInterp[(thisCell.elemTopo(), frMesh.solOrder)]!.coefs[cellNodeIdx, ..]);
+          }
+        }
+        var pointCnt : int = spCnt + fpCnt + vertCnt;
+
+=======
+>>>>>>> Stashed changes
         // Zone Header
         {
-          var tecplotZoneTitle : string = "Flow";
+          // Get the family name and element type for the zone
+          var tecplotZoneTitle : string = frMesh.famlList[famlIdx].name;
+          var tecplotZoneType  : string;
+          var tecplotZoneElemCnt : int;
+          select frMesh.famlList[famlIdx].nDims
+          {
+            when 1
+            {
+              tecplotZoneType = "FELINESEG";
+              tecplotZoneElemCnt = frMesh.cellList.domain.dim(0).high*(frMesh.solOrder+2);
+            }
+            when 2
+            {
+              tecplotZoneType = "FEQUADRILATERAL";
+              tecplotZoneElemCnt = frMesh.cellList.domain.dim(0).high*(frMesh.solOrder+2)**2;
+            }
+            when 3
+            {
+              tecplotZoneType = "FEBRICK";
+              tecplotZoneElemCnt = frMesh.cellList.domain.dim(0).high*(frMesh.solOrder+2)**3;
+            }
+          }
 
+          // Write the zone header
           outputWriter.writef("T = %\"S", tecplotZoneTitle);
-          outputWriter.writef(", ZONETYPE = FEQUADRILATERAL");
-          outputWriter.writef(", DATAPACKING = POINT"); // Default is BLOCK
-          outputWriter.writef(", NODES = %i, ELEMENTS = %i", pointCnt, elemCnt);
-          outputWriter.writef(", NV = 1"); // Position of the variable with the node index, assumed to be ordered
+          outputWriter.writef(", ZONETYPE = %s", tecplotZoneType);
+          outputWriter.writef(", DATAPACKING = POINT"); // Each line contains the full data for a point, default is BLOCK
+          outputWriter.writef(", NODES = %i, ELEMENTS = %i", pointCnt, tecplotZoneElemCnt);
+          outputWriter.writef(", NV = 1"); // Position of the variable with the node index used for the connectivity list, assumed to be ordered
           outputWriter.writef("\n");
+          // Tecplot will renumber the nodes internally to the order they are written
 
-          if flagDouble // Default is SINGLE
+          if flagDouble // Default is SINGLE precision
           {
             outputWriter.writef("DT = (DOUBLE, DOUBLE, DOUBLE ...)");
             realFormat = "  %{ 22.15er}";
